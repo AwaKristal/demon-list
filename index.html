@@ -75,16 +75,17 @@
         .top-nav {
             position: fixed;
             top: 0; left: 0; right: 0;
-            height: 64px;
-            background: rgba(8, 10, 18, 0.88);
+            min-height: 64px;
+            background: rgba(8, 10, 18, 0.9);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 22px;
+            padding: 8px 20px;
             z-index: 900;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .nav-brand {
@@ -114,9 +115,9 @@
 
         .btn {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            padding: 8px 13px;
+            padding: 7px 12px;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.12);
             background: rgba(255, 255, 255, 0.05);
@@ -138,16 +139,19 @@
         .btn-green { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
         .btn-green:hover { background: rgba(16, 185, 129, 0.28); }
 
-        .user-pill {
-            display: flex; align-items: center; gap: 6px;
+        .user-chip {
+            display: flex; align-items: center; gap: 7px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 6px 12px; border-radius: 10px;
-            font-size: 0.82rem; font-weight: 700; color: #f8fafc; cursor: pointer;
+            padding: 4px 10px; border-radius: 10px;
+            font-size: 0.82rem; font-weight: 700; color: #f8fafc;
         }
-        .user-pill:hover { border-color: var(--accent-cyan); }
+        .user-chip img {
+            width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+            border: 1px solid var(--accent-cyan);
+        }
 
-        .unverified-banner {
+        .status-banner {
             width: 100%;
             max-width: 900px;
             background: rgba(255, 183, 0, 0.12);
@@ -155,7 +159,7 @@
             color: #fde68a;
             padding: 12px 16px;
             border-radius: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             display: none;
             align-items: center;
             justify-content: space-between;
@@ -167,14 +171,14 @@
         /* Header */
         header {
             text-align: center; max-width: 880px; width: 100%;
-            margin-bottom: 28px; display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 24px; display: flex; flex-direction: column; align-items: center;
         }
 
         .brand-badge {
             display: inline-flex; align-items: center; gap: 10px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 6px 14px 6px 8px; border-radius: 999px; margin-bottom: 16px;
+            padding: 6px 14px 6px 8px; border-radius: 999px; margin-bottom: 14px;
         }
         .brand-badge img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent-cyan); }
         .brand-badge span { font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #cbd5e1; }
@@ -189,7 +193,6 @@
         }
         .subtitle { font-size: 1.02rem; color: var(--text-secondary); letter-spacing: 1.2px; }
 
-        /* Main View Switcher (Demon List vs Leaderboards) */
         .view-tabs {
             display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; justify-content: center;
         }
@@ -354,15 +357,21 @@
         .victor-badge { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: rgba(0, 240, 255, 0.14); color: var(--accent-cyan); }
         .victor-name { font-weight: 700; color: #f8fafc; }
 
+        .avatar-preview {
+            width: 82px; height: 82px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--accent-cyan); background: #0a0c14;
+        }
+
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .form-label { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; }
-        .form-input, .form-select {
+        .form-input, .form-select, .form-textarea {
             width: 100%; background: rgba(6, 7, 13, 0.78); border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 10px; padding: 10px 12px; color: #ffffff;
             font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem; outline: none;
         }
-        .form-input:focus, .form-select:focus { border-color: var(--accent-cyan); }
+        .form-textarea { min-height: 76px; resize: vertical; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent-cyan); }
 
         .tabs-bar { display: flex; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px; flex-wrap: wrap; }
         .tab-btn {
@@ -432,10 +441,10 @@
         <p class="subtitle">Clasificación Oficial de Dificultad en Geometry Dash</p>
     </header>
 
-    <!-- Aviso si no ha verificado el correo -->
-    <div class="unverified-banner" id="unverifiedBanner">
-        <span>⚠️ Tu correo aún no está verificado. Revisa tu bandeja (o spam) y haz clic en el enlace para poder enviar records.</span>
-        <div style="display:flex; gap:8px;">
+    <!-- Banner de verificación de correo -->
+    <div class="status-banner" id="unverifiedBanner">
+        <span id="unverifiedBannerText">⚠️ Tu correo aún no está verificado. Revisa tu bandeja de entrada o spam antes de iniciar sesión o enviar records.</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-gold" onclick="resendVerificationEmail()">Reenviar correo</button>
             <button class="btn btn-cyan" onclick="refreshVerificationStatus()">Ya lo verifiqué</button>
         </div>
@@ -479,20 +488,14 @@
     <div id="leaderboardsView" style="display:none; width:100%; justify-content:center;">
         <div class="leaderboards-grid">
             <div class="lb-card">
-                <div class="lb-title">
-                    <span>🥇 Más Niveles Pasados</span>
-                </div>
+                <div class="lb-title"><span>🥇 Más Niveles Pasados</span></div>
                 <p style="font-size:0.8rem; color:var(--text-secondary);">Cantidad total de niveles completados en la lista.</p>
                 <div id="lbMostLevels"></div>
             </div>
 
             <div class="lb-card">
-                <div class="lb-title">
-                    <span style="color:var(--accent-pink);">🔥 Más Difíciles (Puntos)</span>
-                </div>
-                <p style="font-size:0.8rem; color:var(--text-secondary);">
-                    Calculado según posición en la lista: completar tops altos otorga exponencialmente más puntos.
-                </p>
+                <div class="lb-title"><span style="color:var(--accent-pink);">🔥 Más Difíciles (Puntos)</span></div>
+                <p style="font-size:0.8rem; color:var(--text-secondary);">Calculado según posición en la lista: completar tops altos otorga exponencialmente más puntos.</p>
                 <div id="lbHardest"></div>
             </div>
         </div>
@@ -501,7 +504,7 @@
     <!-- ==================== MODAL DETALLE NIVEL ==================== -->
     <div class="modal-backdrop" id="levelModal" aria-hidden="true">
         <div class="modal-card">
-            <button class="modal-close" onclick="closeModal('levelModal')">&times;</button>
+            <button class="modal-close" type="button" onclick="closeModal('levelModal')">&times;</button>
             <div class="modal-image-container">
                 <img class="modal-full-img" id="modalImg" src="" alt="">
             </div>
@@ -527,7 +530,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL AUTH (SIN CIERRE BUGUEADO) ==================== -->
+    <!-- ==================== MODAL AUTH (AUTOCOMPLETE LIMPIO) ==================== -->
     <div class="modal-backdrop" id="authModal" aria-hidden="true">
         <div class="modal-card" style="max-width: 450px;">
             <button class="modal-close" type="button" onclick="closeModal('authModal')">&times;</button>
@@ -537,20 +540,50 @@
                     <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Crear Cuenta</button>
                 </div>
 
-                <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:13px;" autocomplete="on">
+                <!-- Campos trampa ocultos para evitar que el navegador inyecte correo en usuario o clave en login -->
+                <input type="text" name="prevent_autofill_user" style="display:none" tabindex="-1" autocomplete="off">
+                <input type="password" name="prevent_autofill_pass" style="display:none" tabindex="-1" autocomplete="new-password">
+
+                <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:13px;" autocomplete="off">
                     <div class="form-group" id="usernameGroup" style="display:none;">
-                        <label class="form-label">Usuario (Nombre en GD)</label>
-                        <input type="text" class="form-input" id="authUsername" autocomplete="nickname" placeholder="Tu usuario de Geometry Dash">
+                        <label class="form-label">Usuario (Nombre de jugador)</label>
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="authUsername"
+                            name="gd_player_handle_field"
+                            autocomplete="off"
+                            autocorrect="off"
+                            spellcheck="false"
+                            placeholder="Tu nombre de usuario"
+                        >
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Correo Electrónico</label>
-                        <input type="email" class="form-input" id="authEmail" required autocomplete="email" placeholder="tu@correo.com">
+                        <input
+                            type="email"
+                            class="form-input"
+                            id="authEmail"
+                            name="gd_account_email_field"
+                            required
+                            autocomplete="off"
+                            placeholder="tu@correo.com"
+                        >
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Contraseña</label>
-                        <input type="password" class="form-input" id="authPassword" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+                        <input
+                            type="password"
+                            class="form-input"
+                            id="authPassword"
+                            name="gd_account_secret_field"
+                            required
+                            minlength="6"
+                            autocomplete="off"
+                            placeholder="Escribe tu contraseña"
+                        >
                     </div>
 
                     <div style="display:flex; justify-content:center; margin: 4px 0;">
@@ -565,46 +598,60 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL PERFIL EDITABLE ==================== -->
-    <div class="modal-backdrop" id="profileModal" aria-hidden="true">
+    <!-- ==================== MODAL EDIT PROFILE ==================== -->
+    <div class="modal-backdrop" id="editProfileModal" aria-hidden="true">
         <div class="modal-card" style="max-width: 540px;">
-            <button class="modal-close" type="button" onclick="closeModal('profileModal')">&times;</button>
+            <button class="modal-close" type="button" onclick="closeModal('editProfileModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title">Mi Perfil</h2>
-                <div id="profileVerifyBadge" style="font-size:0.84rem;"></div>
+                <h2 class="modal-title">Edit Profile</h2>
 
-                <!-- Niveles pasados aprobados -->
-                <div class="modal-section-box">
-                    <div class="modal-section-label">🏅 Niveles Completados Aprobados</div>
-                    <div id="profilePassedLevels" style="font-size:0.9rem; color:#e2e8f0;">Ninguno aún.</div>
-                </div>
+                <!-- Foto de perfil (máx 1 MB) + Usuario + Descripción -->
+                <form onsubmit="handleSaveProfileDetails(event)" class="modal-section-box" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="modal-section-label">Foto de Perfil, Usuario y Descripción</div>
 
-                <!-- Actualizar Usuario -->
-                <form onsubmit="handleUpdateUsername(event)" class="modal-section-box" style="display:flex; flex-direction:column; gap:10px;">
-                    <div class="modal-section-label">Actualizar Nombre de Usuario</div>
-                    <input type="text" class="form-input" id="editProfileUsername" required placeholder="Nuevo nombre de usuario">
-                    <button type="submit" class="btn btn-cyan" style="align-self:flex-start;">Guardar Usuario</button>
+                    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                        <img id="editAvatarPreview" class="avatar-preview" src="https://i.postimg.cc/W1GyDD51/Espeakbrodal.jpg" alt="Avatar">
+                        <div class="form-group" style="flex:1; min-width:200px;">
+                            <label class="form-label">Foto de perfil (Máximo 1 MB)</label>
+                            <input type="file" class="form-input" id="editAvatarFile" accept="image/*" onchange="previewAvatarFile(event)">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nombre de Usuario</label>
+                        <input type="text" class="form-input" id="editProfileUsername" required placeholder="Tu usuario">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-textarea" id="editProfileBio" maxlength="250" placeholder="Escribe algo sobre ti o tus récords en GD..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-cyan" style="align-self:flex-start;">Guardar Perfil</button>
                 </form>
 
-                <!-- Actualizar Correo y Contraseña -->
+                <!-- Cambiar Correo o Contraseña -->
                 <form onsubmit="handleUpdateCredentials(event)" class="modal-section-box" style="display:flex; flex-direction:column; gap:10px;">
-                    <div class="modal-section-label">Actualizar Correo o Contraseña</div>
-                    <input type="password" class="form-input" id="credCurrentPassword" required placeholder="Contraseña actual (requerida para cambiar correo/clave)">
-                    <input type="email" class="form-input" id="credNewEmail" placeholder="Nuevo correo electrónico (opcional)">
-                    <input type="password" class="form-input" id="credNewPassword" minlength="6" placeholder="Nueva contraseña (opcional, mín. 6)">
+                    <div class="modal-section-label">Cambiar Correo o Contraseña</div>
+                    <input type="password" class="form-input" id="credCurrentPassword" required autocomplete="off" placeholder="Contraseña actual">
+                    <input type="email" class="form-input" id="credNewEmail" autocomplete="off" placeholder="Nuevo correo electrónico (opcional)">
+                    <input type="password" class="form-input" id="credNewPassword" minlength="6" autocomplete="off" placeholder="Nueva contraseña (opcional, mín. 6)">
                     <button type="submit" class="btn btn-gold" style="align-self:flex-start;">Actualizar Credenciales</button>
                 </form>
 
-                <!-- Contraseña secreta de Admin (solo para el admin) -->
-                <div class="modal-section-box" id="adminSecretProfileBox" style="display:none; border-color:rgba(255,0,85,0.4);">
-                    <div class="modal-section-label" style="color:#ff5c93;">🔐 Contraseña Secreta de Admin</div>
-                    <div style="display:flex; gap:8px;">
-                        <input type="text" class="form-input" id="profileSecretPassInput" placeholder="Tu contraseña secreta">
-                        <button type="button" class="btn btn-pink" onclick="saveAdminSecretPassword()">Guardar</button>
-                    </div>
-                </div>
-
                 <button type="button" class="btn btn-pink" style="justify-content:center;" onclick="logoutUser()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL NIVELES APROBADOS ==================== -->
+    <div class="modal-backdrop" id="approvedLevelsModal" aria-hidden="true">
+        <div class="modal-card" style="max-width: 500px;">
+            <button class="modal-close" type="button" onclick="closeModal('approvedLevelsModal')">&times;</button>
+            <div class="modal-body">
+                <h2 class="modal-title">🏅 Niveles Aprobados</h2>
+                <p style="font-size:0.85rem; color:var(--text-secondary);">Niveles completados que han sido aprobados por el administrador.</p>
+                <div id="approvedLevelsList" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
         </div>
     </div>
@@ -674,6 +721,9 @@
             <button class="modal-close" type="button" onclick="closeModal('adminModal')">&times;</button>
             <div class="modal-body">
                 <h2 class="modal-title" style="color:#ff5c93;">⚡ Panel de Administrador</h2>
+                <p style="font-size:0.8rem; color:#fde68a; background:rgba(255,183,0,0.08); border:1px solid rgba(255,183,0,0.25); padding:10px 12px; border-radius:10px;">
+                    🔐 Cualquier cambio de admin requiere tu clave secreta (se guarda en tu documento de usuario en Firebase).
+                </p>
 
                 <div class="tabs-bar">
                     <button type="button" class="tab-btn active" id="adminTabAddBtn" onclick="switchAdminTab('add')">+ Añadir Nivel</button>
@@ -808,9 +858,9 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        // Pon aquí tu UID de Firebase cuando crees tu cuenta
-        const ADMIN_UID = "PEGA_AQUI_TU_UID_ADMIN";
+        const ADMIN_UID = "Ic5JggIE8vaS5q39XiRQw7zNSoG3";
         const RECAPTCHA_SITE_KEY = "6Lex8BMuAAAAAPx6P5c7RwFUNi_9dpZPX0hw_Il9";
+        const DEFAULT_AVATAR = "https://i.postimg.cc/W1GyDD51/Espeakbrodal.jpg";
 
         let currentUser = null;
         let currentUserProfile = null;
@@ -821,12 +871,14 @@
         let authMode = 'login';
         let recaptchaWidgetId = null;
         let authSubmitting = false;
+        let pendingAvatarBase64 = null;
+        let blockingUnverifiedLogin = false;
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3400);
+            setTimeout(() => toast.classList.remove('show'), 3600);
         }
 
         function openModal(id) {
@@ -869,9 +921,7 @@
                         'sitekey': RECAPTCHA_SITE_KEY,
                         'theme': 'dark'
                     });
-                } catch (e) {
-                    // Ya renderizado
-                }
+                } catch (e) {}
             } else {
                 try { grecaptcha.reset(recaptchaWidgetId); } catch (e) {}
             }
@@ -888,8 +938,10 @@
             document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
             document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
             document.getElementById('usernameGroup').style.display = mode === 'register' ? 'flex' : 'none';
-            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Entrar' : 'Crear Cuenta';
-            document.getElementById('authPassword').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta';
+            document.getElementById('authUsername').value = '';
+            document.getElementById('authEmail').value = '';
+            document.getElementById('authPassword').value = '';
             if (window.grecaptcha && recaptchaWidgetId !== null) {
                 try { grecaptcha.reset(recaptchaWidgetId); } catch (e) {}
             }
@@ -919,25 +971,53 @@
                         authSubmitting = false;
                         return;
                     }
+                    blockingUnverifiedLogin = true;
                     const cred = await auth.createUserWithEmailAndPassword(email, password);
                     await cred.user.updateProfile({ displayName: usernameInput });
                     await db.collection('users').doc(cred.user.uid).set({
                         username: usernameInput,
                         email: email,
+                        bio: "",
+                        avatarBase64: "",
                         passedLevels: [],
                         secretPassword: "",
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                     await cred.user.sendEmailVerification();
-                    showToast("✅ Cuenta creada. Revisa tu correo para verificarla.");
-                } else {
-                    await auth.signInWithEmailAndPassword(email, password);
-                    showToast("✅ Sesión iniciada.");
-                }
+                    // No auto-logear: cerrar sesión hasta que verifique su correo e inicie sesión
+                    await auth.signOut();
+                    blockingUnverifiedLogin = false;
 
-                closeModal('authModal');
-                document.getElementById('authForm').reset();
+                    document.getElementById('unverifiedBannerText').textContent =
+                        "📧 Cuenta creada. Te enviamos un correo de verificación: verifícalo antes de iniciar sesión.";
+                    document.getElementById('unverifiedBanner').style.display = 'flex';
+                    showToast("✅ Cuenta creada. Verifica tu correo antes de iniciar sesión.");
+                    closeModal('authModal');
+                    document.getElementById('authForm').reset();
+                } else {
+                    blockingUnverifiedLogin = true;
+                    const cred = await auth.signInWithEmailAndPassword(email, password);
+                    await cred.user.reload();
+                    const freshUser = auth.currentUser;
+
+                    if (!freshUser.emailVerified) {
+                        await auth.signOut();
+                        blockingUnverifiedLogin = false;
+                        document.getElementById('unverifiedBannerText').textContent =
+                            "⚠️ No puedes iniciar sesión hasta verificar tu correo electrónico. Revisa tu bandeja o spam.";
+                        document.getElementById('unverifiedBanner').style.display = 'flex';
+                        showToast("❌ Debes verificar tu correo antes de iniciar sesión.");
+                        return;
+                    }
+
+                    blockingUnverifiedLogin = false;
+                    document.getElementById('unverifiedBanner').style.display = 'none';
+                    showToast("✅ Sesión iniciada.");
+                    closeModal('authModal');
+                    document.getElementById('authForm').reset();
+                }
             } catch (err) {
+                blockingUnverifiedLogin = false;
                 showToast("❌ " + err.message);
             } finally {
                 authSubmitting = false;
@@ -949,52 +1029,59 @@
 
         async function logoutUser() {
             await auth.signOut();
-            closeModal('profileModal');
+            closeModal('editProfileModal');
             showToast("Sesión cerrada.");
         }
 
         async function resendVerificationEmail() {
-            if (!currentUser) return;
+            if (!currentUser) {
+                showToast("📧 Revisa el correo que se envió al registrarte (incluyendo spam).");
+                return;
+            }
             try {
                 await currentUser.sendEmailVerification();
                 showToast("📧 Correo de verificación reenviado.");
             } catch (err) {
-                showToast("⚠️ Espera un momento o revisa tu correo.");
+                showToast("⚠️ Espera un momento antes de reenviar.");
             }
         }
 
         async function refreshVerificationStatus() {
-            if (!currentUser) return;
+            if (!currentUser) {
+                showToast("Inicia sesión con tu correo ya verificado para entrar.");
+                return;
+            }
             await currentUser.reload();
             currentUser = auth.currentUser;
-            updateVerificationBanner();
             if (currentUser.emailVerified) {
-                showToast("✅ ¡Tu correo ya está verificado!");
+                document.getElementById('unverifiedBanner').style.display = 'none';
+                showToast("✅ ¡Correo verificado!");
             } else {
-                showToast("⚠️ Aún no aparece como verificado.");
-            }
-        }
-
-        function updateVerificationBanner() {
-            const banner = document.getElementById('unverifiedBanner');
-            if (currentUser && !currentUser.emailVerified) {
-                banner.style.display = 'flex';
-            } else {
-                banner.style.display = 'none';
+                showToast("⚠️ Aún no figura como verificado.");
             }
         }
 
         auth.onAuthStateChanged(async (user) => {
+            if (blockingUnverifiedLogin) return;
+
+            if (user && !user.emailVerified) {
+                await auth.signOut();
+                currentUser = null;
+                currentUserProfile = null;
+                renderLoggedOutNav();
+                document.getElementById('unverifiedBannerText').textContent =
+                    "⚠️ Tu correo aún no está verificado. Verifícalo antes de iniciar sesión.";
+                document.getElementById('unverifiedBanner').style.display = 'flex';
+                return;
+            }
+
             currentUser = user;
             const navActions = document.getElementById('navActions');
-            updateVerificationBanner();
+            document.getElementById('unverifiedBanner').style.display = 'none';
 
             if (!user) {
                 currentUserProfile = null;
-                navActions.innerHTML = `
-                    <button class="btn btn-cyan" onclick="openAuthModal('login')">Iniciar Sesión</button>
-                    <button class="btn" onclick="openAuthModal('register')">Crear Cuenta</button>
-                `;
+                renderLoggedOutNav();
                 return;
             }
 
@@ -1010,6 +1097,8 @@
                 currentUserProfile = {
                     username: user.displayName || "Jugador",
                     email: user.email,
+                    bio: "",
+                    avatarBase64: "",
                     passedLevels: [],
                     secretPassword: ""
                 };
@@ -1017,14 +1106,32 @@
             }
 
             const displayUser = currentUserProfile.username || user.displayName || "Jugador";
-            let html = `<button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>`;
+            const avatarSrc = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
+
+            let html = `
+                <div class="user-chip">
+                    <img src="${escapeHtml(avatarSrc)}" alt="Avatar">
+                    <span>${escapeHtml(displayUser)}</span>
+                </div>
+                <button class="btn btn-cyan" onclick="openEditProfileModal()">Edit Profile</button>
+                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Niveles Aprobados</button>
+                <button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>
+            `;
+
             if (isUserAdmin()) {
-                html += `<button class="btn btn-pink" onclick="openAdminWithSecretCheck()">⚡ Admin</button>`;
+                html += `<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>`;
                 listenSubmissions();
             }
-            html += `<div class="user-pill" onclick="openProfileModal()">👤 ${escapeHtml(displayUser)}</div>`;
+
             navActions.innerHTML = html;
         });
+
+        function renderLoggedOutNav() {
+            document.getElementById('navActions').innerHTML = `
+                <button class="btn btn-cyan" onclick="openAuthModal('login')">Iniciar Sesión</button>
+                <button class="btn" onclick="openAuthModal('register')">Crear Cuenta</button>
+            `;
+        }
 
         // Escuchar usuarios para leaderboards
         db.collection('users').onSnapshot((snap) => {
@@ -1033,49 +1140,62 @@
             renderLeaderboards();
         });
 
-        // Perfil editable
-        function openProfileModal() {
+        // Edit Profile (foto máx 1 MB + usuario + descripción)
+        function openEditProfileModal() {
             if (!currentUser) return;
-            const uname = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || "";
-            document.getElementById('editProfileUsername').value = uname;
+            pendingAvatarBase64 = null;
+            document.getElementById('editAvatarFile').value = "";
+            document.getElementById('editAvatarPreview').src = (currentUserProfile && currentUserProfile.avatarBase64) || DEFAULT_AVATAR;
+            document.getElementById('editProfileUsername').value = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || "";
+            document.getElementById('editProfileBio').value = (currentUserProfile && currentUserProfile.bio) || "";
+            document.getElementById('credCurrentPassword').value = "";
             document.getElementById('credNewEmail').value = "";
             document.getElementById('credNewPassword').value = "";
-            document.getElementById('credCurrentPassword').value = "";
-
-            const vBadge = document.getElementById('profileVerifyBadge');
-            vBadge.innerHTML = currentUser.emailVerified
-                ? `<span style="color:#34d399; font-weight:700;">✓ Correo verificado (${escapeHtml(currentUser.email)})</span>`
-                : `<span style="color:#fbbf24; font-weight:700;">⚠️ Correo NO verificado (${escapeHtml(currentUser.email)})</span>`;
-
-            const passed = (currentUserProfile && currentUserProfile.passedLevels) || [];
-            document.getElementById('profilePassedLevels').innerHTML = passed.length
-                ? passed.map(p => `<div class="victor-item"><span class="victor-name">${escapeHtml(p)}</span><span class="victor-badge">Completado</span></div>`).join('')
-                : 'Ninguno aprobado todavía.';
-
-            const secretBox = document.getElementById('adminSecretProfileBox');
-            if (isUserAdmin()) {
-                secretBox.style.display = 'flex';
-                secretBox.style.flexDirection = 'column';
-                document.getElementById('profileSecretPassInput').value = (currentUserProfile && currentUserProfile.secretPassword) || "";
-            } else {
-                secretBox.style.display = 'none';
-            }
-
-            openModal('profileModal');
+            openModal('editProfileModal');
         }
 
-        async function handleUpdateUsername(e) {
+        function previewAvatarFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) {
+                showToast("⚠️ La foto de perfil debe pesar máximo 1 MB.");
+                e.target.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingAvatarBase64 = reader.result;
+                document.getElementById('editAvatarPreview').src = pendingAvatarBase64;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleSaveProfileDetails(e) {
             e.preventDefault();
             if (!currentUser) return;
-            const newName = document.getElementById('editProfileUsername').value.trim();
-            if (!newName) return;
+
+            const newUsername = document.getElementById('editProfileUsername').value.trim();
+            const newBio = document.getElementById('editProfileBio').value.trim();
+            if (!newUsername) return;
+
+            const updatePayload = {
+                username: newUsername,
+                bio: newBio
+            };
+            if (pendingAvatarBase64 !== null) {
+                updatePayload.avatarBase64 = pendingAvatarBase64;
+            }
 
             try {
-                await currentUser.updateProfile({ displayName: newName });
-                await db.collection('users').doc(currentUser.uid).update({ username: newName });
-                currentUserProfile.username = newName;
-                showToast("✅ Nombre de usuario actualizado.");
-                openProfileModal();
+                await currentUser.updateProfile({ displayName: newUsername });
+                await db.collection('users').doc(currentUser.uid).set(updatePayload, { merge: true });
+                currentUserProfile = { ...(currentUserProfile || {}), ...updatePayload };
+                pendingAvatarBase64 = null;
+                showToast("✅ Perfil actualizado.");
+                closeModal('editProfileModal');
+                // Refrescar chip en nav
+                auth.onAuthStateChanged.call(auth, currentUser);
+                location.reload();
             } catch (err) {
                 showToast("❌ " + err.message);
             }
@@ -1114,36 +1234,72 @@
             }
         }
 
-        async function saveAdminSecretPassword() {
-            if (!isUserAdmin()) return;
-            const val = document.getElementById('profileSecretPassInput').value.trim();
-            if (!val) return;
-            await db.collection('users').doc(currentUser.uid).update({ secretPassword: val });
-            currentUserProfile.secretPassword = val;
-            showToast("🔐 Contraseña secreta guardada.");
+        // Modal de Niveles Aprobados (botón aparte)
+        function openApprovedLevelsModal() {
+            if (!currentUser) return;
+            const passed = (currentUserProfile && Array.isArray(currentUserProfile.passedLevels))
+                ? currentUserProfile.passedLevels
+                : [];
+            const box = document.getElementById('approvedLevelsList');
+            if (!passed.length) {
+                box.innerHTML = `<div class="empty-state">Aún no tienes niveles aprobados.</div>`;
+            } else {
+                box.innerHTML = passed.map(lvlName => `
+                    <div class="victor-item">
+                        <span class="victor-name">${escapeHtml(lvlName)}</span>
+                        <span class="victor-badge">Aprobado</span>
+                    </div>
+                `).join('');
+            }
+            openModal('approvedLevelsModal');
         }
 
-        async function openAdminWithSecretCheck() {
-            if (!isUserAdmin()) return;
-            const saved = currentUserProfile ? currentUserProfile.secretPassword : "";
-            if (!saved) {
-                const created = prompt("Crea tu contraseña secreta de Admin (se guardará en tu perfil):");
-                if (!created || !created.trim()) return;
-                await db.collection('users').doc(currentUser.uid).update({ secretPassword: created.trim() });
-                currentUserProfile.secretPassword = created.trim();
-                openModal('adminModal');
-                renderAdminLevelsList();
-                renderSubmissionsList();
-                return;
+        // Clave secreta de Admin guardada en users/{uid} en cada acción admin
+        async function verifyAdminSecretKey() {
+            if (!isUserAdmin()) {
+                showToast("❌ Acceso denegado.");
+                return false;
             }
-            const entered = prompt("🔐 Ingresa tu contraseña secreta de Admin:");
-            if (entered === saved) {
-                openModal('adminModal');
-                renderAdminLevelsList();
-                renderSubmissionsList();
-            } else if (entered !== null) {
-                showToast("❌ Contraseña incorrecta.");
+
+            const userDocRef = db.collection('users').doc(currentUser.uid);
+            const snap = await userDocRef.get();
+            const profile = snap.exists ? snap.data() : {};
+            let savedKey = profile.secretPassword || "";
+
+            if (!savedKey) {
+                const created = prompt(
+                    "🔐 Configura tu clave secreta de Admin.\nEsta clave se guardará en tu documento de usuario en Firebase (users/" +
+                    currentUser.uid + ")."
+                );
+                if (!created || !created.trim()) {
+                    showToast("⚠️ Acción cancelada: necesitas crear tu clave secreta.");
+                    return false;
+                }
+                savedKey = created.trim();
+                await userDocRef.set({ secretPassword: savedKey }, { merge: true });
+                currentUserProfile = { ...(currentUserProfile || {}), secretPassword: savedKey };
+                showToast("✅ Clave secreta guardada en tu documento de usuario de Firebase.");
+                return true;
             }
+
+            const entered = prompt(
+                "🔐 Ingresa tu clave secreta de Admin (guardada en tu documento de usuario de Firebase):"
+            );
+            if (entered === savedKey) {
+                return true;
+            }
+            if (entered !== null) {
+                showToast("❌ Clave secreta incorrecta.");
+            }
+            return false;
+        }
+
+        async function openAdminModalWithKey() {
+            const ok = await verifyAdminSecretKey();
+            if (!ok) return;
+            openModal('adminModal');
+            renderAdminLevelsList();
+            renderSubmissionsList();
         }
 
         // Demon List en tiempo real
@@ -1253,29 +1409,24 @@
             });
         });
 
-        // Leaderboards (Más niveles + Más difíciles)
+        // Leaderboards
         function renderLeaderboards() {
             const mostContainer = document.getElementById('lbMostLevels');
             const hardContainer = document.getElementById('lbHardest');
             if (!mostContainer || !hardContainer) return;
 
             const totalLevels = Math.max(levelsData.length, 1);
-            // Mapa de puntos por nombre de nivel normalizado
             const levelPointsMap = {};
             levelsData.forEach(lvl => {
                 const pos = Number(lvl.rank) || totalLevels;
                 const weight = Math.max(1, totalLevels - pos + 1);
-                const pts = weight * weight * 10;
-                levelPointsMap[lvl.title.trim().toLowerCase()] = pts;
+                levelPointsMap[lvl.title.trim().toLowerCase()] = weight * weight * 10;
             });
 
-            // Construir estadísticas por usuario registrado + victors en niveles
             const stats = {};
             function ensurePlayer(name) {
                 const key = name.trim().toLowerCase();
-                if (!stats[key]) {
-                    stats[key] = { name: name.trim(), count: 0, points: 0 };
-                }
+                if (!stats[key]) stats[key] = { name: name.trim(), count: 0, points: 0 };
                 return stats[key];
             }
 
@@ -1289,7 +1440,6 @@
                 });
             });
 
-            // También contabilizar victors registrados en niveles por si no tienen cuenta vinculada
             levelsData.forEach(lvl => {
                 const pos = Number(lvl.rank) || totalLevels;
                 const weight = Math.max(1, totalLevels - pos + 1);
@@ -1336,7 +1486,7 @@
             `).join('');
         }
 
-        // Admin niveles
+        // Admin niveles (cada acción pide clave secreta)
         function switchAdminTab(tab) {
             document.getElementById('adminTabAddBtn').classList.toggle('active', tab === 'add');
             document.getElementById('adminTabEditBtn').classList.toggle('active', tab === 'edit');
@@ -1349,7 +1499,7 @@
 
         async function handleAdminAddLevel(e) {
             e.preventDefault();
-            if (!isUserAdmin()) return;
+            if (!(await verifyAdminSecretKey())) return;
 
             await db.collection('levels').add({
                 rank: parseInt(document.getElementById('addRank').value, 10),
@@ -1398,7 +1548,8 @@
 
         async function handleAdminUpdateLevel(e) {
             e.preventDefault();
-            if (!isUserAdmin()) return;
+            if (!(await verifyAdminSecretKey())) return;
+
             const id = document.getElementById('editLevelDocId').value;
             await db.collection('levels').doc(id).update({
                 rank: parseInt(document.getElementById('editRank').value, 10),
@@ -1414,21 +1565,20 @@
         }
 
         async function deleteLevel(id, title) {
-            if (!isUserAdmin()) return;
+            if (!(await verifyAdminSecretKey())) return;
             if (!confirm(`¿Eliminar "${title}"?`)) return;
             await db.collection('levels').doc(id).delete();
             showToast("🗑️ Nivel eliminado.");
         }
 
-        // Sumitaciones (requiere correo verificado)
+        // Sumitaciones
         function openSubmissionModal() {
             if (!currentUser) {
                 openAuthModal('login');
                 return;
             }
             if (!currentUser.emailVerified) {
-                showToast("⚠️ Verifica tu correo electrónico antes de enviar sumitaciones.");
-                updateVerificationBanner();
+                showToast("⚠️ Verifica tu correo antes de enviar sumitaciones.");
                 return;
             }
             document.getElementById('subPlayerName').value =
@@ -1460,10 +1610,7 @@
 
         async function handleSubmissionCreate(e) {
             e.preventDefault();
-            if (!currentUser || !currentUser.emailVerified) {
-                showToast("⚠️ Debes tener tu correo verificado.");
-                return;
-            }
+            if (!currentUser || !currentUser.emailVerified) return;
 
             const type = document.getElementById('subType').value;
             const playerName = document.getElementById('subPlayerName').value.trim();
@@ -1571,7 +1718,7 @@
         }
 
         async function approveVictorSubmission(subId) {
-            if (!isUserAdmin()) return;
+            if (!(await verifyAdminSecretKey())) return;
             const sub = submissionsData.find(s => s.id === subId);
             if (!sub) return;
             const lvl = levelsData.find(l => l.id === sub.levelId);
@@ -1607,13 +1754,14 @@
         }
 
         async function deleteSingleSubmission(subId) {
-            if (!isUserAdmin()) return;
+            if (!(await verifyAdminSecretKey())) return;
             await db.collection('submissions').doc(subId).delete();
             showToast("🗑️ Sumitación borrada.");
         }
 
         async function deleteAllSubmissions() {
-            if (!isUserAdmin() || !submissionsData.length) return;
+            if (!(await verifyAdminSecretKey())) return;
+            if (!submissionsData.length) return;
             if (!confirm(`¿Borrar todas las ${submissionsData.length} sumitaciones?`)) return;
             const batch = db.batch();
             submissionsData.forEach(s => batch.delete(db.collection('submissions').doc(s.id)));
