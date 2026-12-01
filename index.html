@@ -319,6 +319,8 @@
             z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease;
         }
         .modal-backdrop.open { opacity: 1; visibility: visible; }
+        #actionPromptModal { z-index: 2500; }
+        #actionPromptModal .modal-card { box-shadow: 0 30px 90px rgba(0,0,0,.9), 0 0 35px rgba(0,240,255,.16); }
 
         .modal-card {
             background: linear-gradient(165deg, rgba(20, 25, 44, 0.98) 0%, rgba(10, 12, 22, 0.99) 100%);
@@ -326,7 +328,11 @@
             width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
             position: relative; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
         }
-        .modal-card.wide { max-width: 820px; }
+        .modal-card.wide { max-width: 900px; }
+        #adminModal .modal-body { gap:20px; }
+        #adminModal .tabs-bar { position:sticky; top:-24px; z-index:5; padding:12px 0; background:rgba(12,15,28,.96); }
+        #adminModal .form-row { align-items:end; }
+        #adminModal .form-group { min-width:0; }
 
         .modal-close {
             position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%;
@@ -349,13 +355,13 @@
         .modal-verifier-box .modal-section-label { color: var(--accent-gold); }
         .modal-verifier-name { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
 
-        .victor-item {
+        .completion-item {
             display: flex; align-items: center; justify-content: space-between;
             background: rgba(6, 7, 13, 0.55); border: 1px solid rgba(255, 255, 255, 0.06);
             padding: 9px 14px; border-radius: 10px; margin-bottom: 6px;
         }
-        .victor-badge { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: rgba(0, 240, 255, 0.14); color: var(--accent-cyan); }
-        .victor-name { font-weight: 700; color: #f8fafc; }
+        .completion-badge { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: rgba(0, 240, 255, 0.14); color: var(--accent-cyan); }
+        .completion-name { font-weight: 700; color: #f8fafc; }
 
         .avatar-preview {
             width: 82px; height: 82px; border-radius: 50%; object-fit: cover;
@@ -372,6 +378,19 @@
         }
         .form-textarea { min-height: 76px; resize: vertical; }
         .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent-cyan); }
+        .form-input[readonly] { opacity:.78; cursor:not-allowed; border-color:rgba(0,240,255,.2); }
+        .btn { transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+        .btn:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,.24); }
+        .modal-card { animation:modalRise .22s ease both; }
+        @keyframes modalRise { from { transform:translateY(12px) scale(.985); opacity:.7; } to { transform:translateY(0) scale(1); opacity:1; } }
+        .top-nav { backdrop-filter:blur(18px); }
+        header { position:relative; padding:64px 20px 32px; }
+        header::before { content:""; position:absolute; width:min(620px,90vw); height:220px; left:50%; top:12px; transform:translateX(-50%); background:radial-gradient(ellipse,rgba(0,240,255,.13),transparent 68%); pointer-events:none; z-index:-1; }
+        .hero-stats { width:min(900px,calc(100% - 32px)); margin:0 auto 26px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+        .hero-stat { padding:16px 18px; border-radius:16px; background:linear-gradient(145deg,rgba(18,25,44,.9),rgba(8,12,24,.9)); border:1px solid rgba(0,240,255,.16); box-shadow:0 12px 34px rgba(0,0,0,.18); display:flex; flex-direction:column; gap:5px; }
+        .hero-stat span { color:var(--text-secondary); font-size:.66rem; letter-spacing:1.25px; font-weight:800; }
+        .hero-stat strong { color:#fff; font:800 1.45rem 'Orbitron',sans-serif; }
+        .view-tabs { position:sticky; top:10px; z-index:50; backdrop-filter:blur(16px); }
 
         .tabs-bar { display: flex; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 12px; flex-wrap: wrap; }
         .tab-btn {
@@ -414,6 +433,19 @@
         .toast.toast-warning::before { content: "!"; background: rgba(255,183,0,.16); color: #ffd15c; }
         .toast.toast-info { border-color: rgba(139,92,246,.5); }
         .toast.toast-info::before { content: "i"; background: rgba(139,92,246,.18); color: #c4b5fd; }
+        #editProfileModal .modal-body { gap:18px; }
+        #editProfileModal .modal-title { padding-right:34px; font-size:1.55rem; }
+        #editProfileModal .modal-section-box { padding:18px; border-radius:17px; }
+        #editProfileModal form + form { margin-top:2px; }
+        #editProfileModal .form-group { gap:8px; }
+        #editProfileModal .form-label { letter-spacing:.2px; }
+        #editProfileModal input[type="file"] { font-size:.78rem; }
+        #editProfileModal .btn { box-shadow:0 8px 22px rgba(0,0,0,.18); }
+        #editProfileModal .modal-section-box { background:linear-gradient(145deg,rgba(0,240,255,.055),rgba(255,255,255,.025)); border-color:rgba(0,240,255,.16); }
+        #editProfileModal .modal-section-label { font-size:.78rem; }
+        #editProfileModal .avatar-preview { width:96px; height:96px; box-shadow:0 0 24px rgba(0,240,255,.14); }
+        #editProfileModal .form-input, #editProfileModal .form-textarea { min-height:44px; }
+        #editProfileModal .btn { min-height:42px; }
         .profile-result { display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); cursor:pointer; }
         .profile-result:hover { border-color:rgba(0,240,255,.4); background:rgba(0,240,255,.06); }
         .profile-result img { width:42px; height:42px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-cyan); }
@@ -421,6 +453,10 @@
 
         @media (max-width: 780px) {
             .leaderboards-grid { grid-template-columns: 1fr; }
+            .hero-stats { gap:8px; }
+            .hero-stat { padding:12px; }
+            .hero-stat span { font-size:.58rem; }
+            .hero-stat strong { font-size:1.1rem; }
         }
         @media (max-width: 700px) {
             .level-card { flex-direction: column; }
@@ -445,8 +481,8 @@
             <span>LIMON GD LIST</span>
         </div>
         <div class="nav-actions" id="navActions">
-            <button class="btn btn-cyan" onclick="openAuthModal('login')">Iniciar Sesión</button>
-            <button class="btn" onclick="openAuthModal('register')">Crear Cuenta</button>
+            <button class="btn btn-cyan" onclick="openAuthModal('login')">Sign In</button>
+            <button class="btn" onclick="openAuthModal('register')">Create Account</button>
         </div>
     </nav>
 
@@ -456,15 +492,21 @@
             <span>Official GD Ranking</span>
         </div>
         <h1 class="main-title">Demon List</h1>
-        <p class="subtitle">Clasificación Oficial de Dificultad en Geometry Dash</p>
+        <p class="subtitle">Official Geometry Dash Difficulty Ranking</p>
     </header>
+
+    <section class="hero-stats" aria-label="Community statistics">
+        <div class="hero-stat"><span>RANKED LEVELS</span><strong id="heroLevels">0</strong></div>
+        <div class="hero-stat"><span>PLAYERS</span><strong id="heroPlayers">0</strong></div>
+        <div class="hero-stat"><span>APPROVED COMPLETIONS</span><strong id="heroCompletions">0</strong></div>
+    </section>
 
     <!-- Banner de verificación de correo -->
     <div class="status-banner" id="unverifiedBanner">
-        <span id="unverifiedBannerText">⚠️ Tu correo aún no está verificado. Revisa tu bandeja de entrada o spam antes de iniciar sesión o enviar records.</span>
+        <span id="unverifiedBannerText">⚠️ Your email is not verified yet. Check your inbox or spam folder before signing in or submitting records.</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-gold" onclick="resendVerificationEmail()">Reenviar correo</button>
-            <button class="btn btn-cyan" onclick="refreshVerificationStatus()">Ya lo verifiqué</button>
+            <button class="btn btn-gold" onclick="resendVerificationEmail()">Resend Email</button>
+            <button class="btn btn-cyan" onclick="refreshVerificationStatus()">I've Verified It</button>
         </div>
     </div>
 
@@ -472,14 +514,14 @@
     <div class="view-tabs">
         <button class="tab-btn active" id="viewListBtn" onclick="switchMainView('list')">📋 Demon List</button>
         <button class="tab-btn" id="viewLbBtn" onclick="switchMainView('leaderboards')">🏆 Leaderboards</button>
-        <button class="tab-btn" id="viewUsersBtn" onclick="switchMainView('users')">👥 Usuarios</button>
+        <button class="tab-btn" id="viewUsersBtn" onclick="switchMainView('users')">👥 Players</button>
     </div>
 
     <!-- ==================== VISTA 1: DEMON LIST ==================== -->
     <div id="demonListView" style="width:100%; display:flex; flex-direction:column; align-items:center;">
         <div class="controls-wrapper">
             <div class="stats-pill">
-                <span>NIVELES</span>
+                <span>LEVELS</span>
                 <strong id="visible-count">0</strong>
             </div>
 
@@ -488,18 +530,18 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="searchInput" placeholder="Buscar nivel, creador, verificador o victor...">
+                <input type="text" id="searchInput" placeholder="Search levels, creators, verifiers, or victors...">
             </div>
 
             <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn active" data-filter="all">All</button>
                 <button class="filter-btn" data-filter="top3">Top 3</button>
                 <button class="filter-btn" data-filter="top10">Top 10</button>
             </div>
         </div>
 
         <div class="list-container" id="demonList">
-            <div class="empty-state" id="listStatusMessage">Cargando niveles...</div>
+            <div class="empty-state" id="listStatusMessage">Loading levels...</div>
         </div>
     </div>
 
@@ -508,9 +550,9 @@
         <div class="controls-wrapper" style="max-width:none;">
             <div class="search-box">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="userSearchInput" type="text" placeholder="Buscar usuarios...">
+                <input id="userSearchInput" type="text" placeholder="Search players...">
             </div>
-            <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
+            <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
         </div>
         <div id="usersList" class="list-container" style="max-width:none;"></div>
     </div>
@@ -519,14 +561,14 @@
     <div id="leaderboardsView" style="display:none; width:100%; justify-content:center;">
         <div class="leaderboards-grid">
             <div class="lb-card">
-                <div class="lb-title"><span>🥇 Más Niveles Pasados</span></div>
-                <p style="font-size:0.8rem; color:var(--text-secondary);">Cantidad total de niveles completados en la lista.</p>
+                <div class="lb-title"><span>🥇 Most Levels Completed</span></div>
+                <p style="font-size:0.8rem; color:var(--text-secondary);">Total number of approved level victors.</p>
                 <div id="lbMostLevels"></div>
             </div>
 
             <div class="lb-card">
-                <div class="lb-title"><span style="color:var(--accent-pink);">🔥 Más Difíciles (Puntos)</span></div>
-                <p style="font-size:0.8rem; color:var(--text-secondary);">Calculado según posición en la lista: completar tops altos otorga exponencialmente más puntos.</p>
+                <div class="lb-title"><span style="color:var(--accent-pink);">🔥 Hardest Levels (Points)</span></div>
+                <p style="font-size:0.8rem; color:var(--text-secondary);">Based on the points assigned to each level. Updating a level's points updates player totals automatically.</p>
                 <div id="lbHardest"></div>
             </div>
         </div>
@@ -543,11 +585,15 @@
                 <div>
                     <div class="modal-title-wrap">
                         <span class="modal-rank" id="modalRank">#1</span>
-                        <h2 class="modal-title" id="modalTitle">Nivel</h2>
+                        <h2 class="modal-title" id="modalTitle">Level</h2>
                     </div>
                     <p class="modal-creator-sub" id="modalCreatorLine"></p>
                 </div>
 
+                <div class="modal-section-box">
+                    <div class="modal-section-label">Level Points</div>
+                    <div class="modal-verifier-name" id="modalLevelPoints">0 pts</div>
+                </div>
                 <div class="modal-section-box modal-verifier-box">
                     <div class="modal-section-label">★ Verifier</div>
                     <div class="modal-verifier-name" id="modalVerifier"></div>
@@ -573,12 +619,17 @@
     <div class="modal-backdrop" id="actionPromptModal" aria-hidden="true">
         <div class="modal-card" style="max-width:430px;">
             <div class="modal-body">
-                <h2 class="modal-title" id="actionPromptTitle">Confirmar acción</h2>
+                <h2 class="modal-title" id="actionPromptTitle">Confirm Action</h2>
                 <p id="actionPromptMessage" style="color:var(--text-secondary);font-size:.9rem;"></p>
-                <input id="actionPromptInput" class="form-input" type="password" style="display:none;" autocomplete="off">
+                <div id="actionPromptInputWrap" style="display:none; position:relative;">
+                    <input id="actionPromptInput" class="form-input" type="password" style="padding-right:48px;" autocomplete="off">
+                    <button type="button" id="actionPromptEye" class="btn" aria-label="Show password" title="Show password"
+                        style="position:absolute;right:5px;top:5px;padding:6px 9px;min-width:36px;"
+                        onclick="toggleActionPromptPassword()">◉</button>
+                </div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;">
-                    <button class="btn" type="button" onclick="resolveActionPrompt(null)">Cancelar</button>
-                    <button class="btn btn-cyan" type="button" onclick="resolveActionPrompt(true)" id="actionPromptAccept">Continuar</button>
+                    <button class="btn" type="button" onclick="resolveActionPrompt(null)">Cancel</button>
+                    <button class="btn btn-cyan" type="button" onclick="resolveActionPrompt(true)" id="actionPromptAccept">Continue</button>
                 </div>
             </div>
         </div>
@@ -590,8 +641,8 @@
             <button class="modal-close" type="button" onclick="closeModal('authModal')">&times;</button>
             <div class="modal-body">
                 <div class="tabs-bar">
-                    <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthMode('login')">Iniciar Sesión</button>
-                    <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Crear Cuenta</button>
+                    <button type="button" class="tab-btn active" id="tabLoginBtn" onclick="switchAuthMode('login')">Sign In</button>
+                    <button type="button" class="tab-btn" id="tabRegisterBtn" onclick="switchAuthMode('register')">Create Account</button>
                 </div>
 
                 <!-- Campos trampa ocultos para evitar que el navegador inyecte correo en usuario o clave en login -->
@@ -600,7 +651,7 @@
 
                 <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:13px;" autocomplete="off">
                     <div class="form-group" id="usernameGroup" style="display:none;">
-                        <label class="form-label">Usuario (Nombre de jugador)</label>
+                        <label class="form-label">Username (player name)</label>
                         <input
                             type="text"
                             class="form-input"
@@ -609,12 +660,12 @@
                             autocomplete="off"
                             autocorrect="off"
                             spellcheck="false"
-                            placeholder="Tu nombre de usuario"
+                            placeholder="Your username"
                         >
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Correo Electrónico</label>
+                        <label class="form-label">Email Address</label>
                         <input
                             type="email"
                             class="form-input"
@@ -622,12 +673,12 @@
                             name="gd_account_email_field"
                             required
                             autocomplete="off"
-                            placeholder="tu@correo.com"
+                            placeholder="you@example.com"
                         >
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Contraseña</label>
+                        <label class="form-label">Password</label>
                         <input
                             type="password"
                             class="form-input"
@@ -636,7 +687,7 @@
                             required
                             minlength="6"
                             autocomplete="off"
-                            placeholder="Escribe tu contraseña"
+                            placeholder="Enter your password"
                         >
                     </div>
 
@@ -659,57 +710,56 @@
             <div class="modal-body">
                 <h2 class="modal-title">Edit Profile</h2>
 
-                <!-- Foto de perfil (máx 1 MB) + Usuario + Descripción -->
+                <!-- Profile picture (máx 1 MB) + Player + Bio -->
                 <form onsubmit="handleSaveProfileDetails(event)" class="modal-section-box" style="display:flex; flex-direction:column; gap:12px;">
-                    <div class="modal-section-label">Foto de Perfil, Usuario y Descripción</div>
+                    <div class="modal-section-label">Profile Picture, Username & Bio</div>
 
                     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
                         <img id="editAvatarPreview" class="avatar-preview" src="https://i.postimg.cc/W1GyDD51/Espeakbrodal.jpg" alt="Avatar">
                         <div class="form-group" style="flex:1; min-width:200px;">
-                            <label class="form-label">Foto de perfil (Máximo 1 MB)</label>
+                            <label class="form-label">Profile picture (Max 1 MB)</label>
                             <input type="file" class="form-input" id="editAvatarFile" accept="image/*" onchange="previewAvatarFile(event)">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Nombre de Usuario</label>
+                        <label class="form-label">Username</label>
                         <input type="text" class="form-input" id="editProfileUsername" required>
                         <small id="usernameCooldownHint" style="color:var(--text-secondary);"></small>
                     </div>
                     <div class="form-group" id="usernamePasswordGroup">
-                        <label class="form-label">Contraseña actual (solo si cambias tu usuario)</label>
+                        <label class="form-label">Current password (only when changing your username)</label>
                         <input type="password" class="form-input" id="usernameCurrentPassword" autocomplete="current-password">
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Descripción</label>
-                        <textarea class="form-textarea" id="editProfileBio" maxlength="250" placeholder="Escribe algo sobre ti o tus récords en GD..."></textarea>
+                        <label class="form-label">Bio</label>
+                        <textarea class="form-textarea" id="editProfileBio" maxlength="250" placeholder="Tell us about yourself or your Geometry Dash records..."></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-cyan" style="align-self:flex-start;">Guardar Perfil</button>
+                    <button type="submit" class="btn btn-cyan" style="align-self:flex-start;">Save Profile</button>
                 </form>
 
-                <!-- Cambiar Correo o Contraseña -->
+                <!-- Change Email or Password -->
                 <form onsubmit="handleUpdateCredentials(event)" class="modal-section-box" style="display:flex; flex-direction:column; gap:10px;">
-                    <div class="modal-section-label">Cambiar Correo o Contraseña</div>
-                    <input type="password" class="form-input" id="credCurrentPassword" required autocomplete="off" placeholder="Contraseña actual">
-                    <input type="email" class="form-input" id="credNewEmail" autocomplete="off" placeholder="Nuevo correo electrónico (opcional)">
-                    <input type="password" class="form-input" id="credNewPassword" minlength="6" autocomplete="off" placeholder="Nueva contraseña (opcional, mín. 6)">
-                    <button type="submit" class="btn btn-gold" style="align-self:flex-start;">Actualizar Credenciales</button>
+                    <div class="modal-section-label">Change Email or Password</div>
+                    <input type="password" class="form-input" id="credCurrentPassword" required autocomplete="off" placeholder="Current password">
+                    <input type="email" class="form-input" id="credNewEmail" autocomplete="off" placeholder="New email (optional)">
+                    <input type="password" class="form-input" id="credNewPassword" minlength="6" autocomplete="off" placeholder="New password (optional, min. 6)">
+                    <button type="submit" class="btn btn-gold" style="align-self:flex-start;">Update Credentials</button>
                 </form>
 
-                <button type="button" class="btn btn-pink" style="justify-content:center;" onclick="logoutUser()">Cerrar Sesión</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL NIVELES APROBADOS ==================== -->
+    <!-- ==================== MODAL LEVELS APROBADOS ==================== -->
     <div class="modal-backdrop" id="approvedLevelsModal" aria-hidden="true">
         <div class="modal-card" style="max-width: 500px;">
             <button class="modal-close" type="button" onclick="closeModal('approvedLevelsModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title">🏅 Niveles Aprobados</h2>
-                <p style="font-size:0.85rem; color:var(--text-secondary);">Niveles completados que han sido aprobados por el administrador.</p>
+                <h2 class="modal-title">🏅 Approved Levels</h2>
+                <p style="font-size:0.85rem; color:var(--text-secondary);">Levels you've completed and the administrator has approved.</p>
                 <div id="approvedLevelsList" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
         </div>
@@ -720,50 +770,50 @@
         <div class="modal-card" style="max-width: 560px;">
             <button class="modal-close" type="button" onclick="closeModal('submitRecordModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title">Enviar Completación / Nivel</h2>
+                <h2 class="modal-title">Submit a Completion / Level</h2>
 
                 <form id="submissionForm" onsubmit="handleSubmissionCreate(event)" style="display:flex; flex-direction:column; gap:13px;">
                     <div class="form-group">
-                        <label class="form-label">Tipo de envío</label>
+                        <label class="form-label">Submission Type</label>
                         <select class="form-select" id="subType" onchange="toggleSubmissionFields()">
-                            <option value="victor">Completación de un nivel en la Demon List</option>
-                            <option value="new_level">Nivel NUEVO que me pasé (no está en la lista)</option>
+                            <option value="completion">Completion of a Demon List level</option>
+                            <option value="new_level">A NEW level I completed (not listed yet)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Tu Usuario</label>
-                        <input type="text" class="form-input" id="subPlayerName" required>
+                        <label class="form-label">Your Account</label>
+                        <input type="text" class="form-input" id="subPlayerName" required readonly aria-readonly="true">
                     </div>
 
                     <div class="form-group" id="subExistingLevelGroup">
-                        <label class="form-label">Nivel completado</label>
+                        <label class="form-label">Completed Level</label>
                         <select class="form-select" id="subExistingLevelSelect"></select>
                     </div>
 
                     <div id="subNewLevelFields" style="display:none; flex-direction:column; gap:12px;">
                         <div class="form-group">
-                            <label class="form-label">Nombre del Nivel Nuevo</label>
+                            <label class="form-label">New Level Name</label>
                             <input type="text" class="form-input" id="subNewLevelName" placeholder="">
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label">Creador / Publicador</label>
+                                <label class="form-label">Creator / Publisher</label>
                                 <input type="text" class="form-input" id="subNewLevelCreator" placeholder="">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Top sugerido</label>
+                                <label class="form-label">Suggested Rank</label>
                                 <input type="number" class="form-input" id="subSuggestedRank" min="1" placeholder="">
                             </div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Imagen de prueba (Máx. 1 MB — obligatoria)</label>
+                        <label class="form-label">Proof Image (Max 1 MB — required)</label>
                         <input type="file" class="form-input" id="subImageFile" accept="image/*" required>
                     </div>
 
-                    <button type="submit" class="btn btn-green" style="justify-content:center; padding:12px;">Enviar Sumitación</button>
+                    <button type="submit" class="btn btn-green" style="justify-content:center; padding:12px;">Submit Request</button>
                 </form>
             </div>
         </div>
@@ -774,41 +824,43 @@
         <div class="modal-card wide">
             <button class="modal-close" type="button" onclick="closeModal('adminModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title" style="color:#ff5c93;">⚡ Panel de Administrador</h2>
-                <p style="font-size:0.8rem; color:#fde68a; background:rgba(255,183,0,0.08); border:1px solid rgba(255,183,0,0.25); padding:10px 12px; border-radius:10px;">
-                    🔐 Cualquier cambio de admin requiere tu clave secreta (se guarda en tu documento de usuario en Firebase).
-                </p>
+                <h2 class="modal-title" style="color:#ff5c93;">⚡ Admin Panel</h2>
 
                 <div class="tabs-bar">
-                    <button type="button" class="tab-btn active" id="adminTabAddBtn" onclick="switchAdminTab('add')">+ Añadir Nivel</button>
-                    <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">✏️ Editar / Borrar Niveles</button>
-                    <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">📥 Sumitaciones (<span id="subsCountBadge">0</span>)</button>
+                    <button type="button" class="tab-btn active" id="adminTabAddBtn" onclick="switchAdminTab('add')">+ Add Level</button>
+                    <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">✏️ Edit / Delete Levels</button>
+                    <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">📥 Submissions (<span id="subsCountBadge">0</span>)</button>
                 </div>
 
                 <!-- Añadir nivel -->
                 <form id="adminAddLevelForm" onsubmit="handleAdminAddLevel(event)" style="display:flex; flex-direction:column; gap:12px;">
+                    <input type="hidden" id="addSubmissionId" value="">
+                    <div id="addSubmissionContext" class="modal-section-box" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <span id="addSubmissionContextText">Linked submission</span>
+                        <button type="button" class="btn" onclick="clearAddSubmissionContext()">Unlink submission</button>
+                    </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label class="form-label">Posición (Top #)</label>
+                            <label class="form-label">Position (Top #)</label>
                             <input type="number" class="form-input" id="addRank" min="1" required placeholder="">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Nombre del Nivel</label>
+                            <label class="form-label">Level Name</label>
                             <input type="text" class="form-input" id="addTitle" required placeholder="">
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label class="form-label">Etiqueta</label>
+                            <label class="form-label">Label</label>
                             <select class="form-select" id="addCreatorLabel">
-                                <option value="Publicado por">Publicado por</option>
-                                <option value="Subido por">Subido por</option>
-                                <option value="Creado por">Creado por</option>
+                                <option value="Published by">Published by</option>
+                                <option value="Uploaded by">Uploaded by</option>
+                                <option value="Created by">Created by</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Quién publicó el nivel</label>
+                            <label class="form-label">Level Publisher</label>
                             <input type="text" class="form-input" id="addCreator" required placeholder="">
                         </div>
                     </div>
@@ -819,20 +871,26 @@
                             <input type="text" class="form-input" id="addVerifier" required placeholder="">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Victors (separados por coma)</label>
+                            <label class="form-label">Victors (comma-separated)</label>
                             <input type="text" class="form-input" id="addVictors" placeholder="">
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Link de Postimages</label>
-                        <input type="url" class="form-input" id="addImgUrl" required placeholder="">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Level Points</label>
+                            <input type="number" class="form-input" id="addPoints" min="0" step="1" required value="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Level Image URL</label>
+                            <input type="url" class="form-input" id="addImgUrl" required placeholder="">
+                        </div>
                     </div>
 
-                    <button type="submit" class="btn btn-pink" style="justify-content:center; padding:12px;">Añadir Nivel</button>
+                    <button type="submit" class="btn btn-pink" style="justify-content:center; padding:12px;">Add Level</button>
                 </form>
 
-                <!-- Editar / Borrar niveles -->
+                <!-- Edit / Delete niveles -->
                 <div id="adminEditSection" style="display:none; flex-direction:column; gap:12px;">
                     <div id="adminLevelsList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
 
@@ -844,21 +902,21 @@
                                 <input type="number" class="form-input" id="editRank" min="1" required>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Nombre</label>
+                                <label class="form-label">Name</label>
                                 <input type="text" class="form-input" id="editTitle" required>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label">Etiqueta</label>
+                                <label class="form-label">Label</label>
                                 <select class="form-select" id="editCreatorLabel">
-                                    <option value="Publicado por">Publicado por</option>
-                                    <option value="Subido por">Subido por</option>
-                                    <option value="Creado por">Creado por</option>
+                                    <option value="Published by">Published by</option>
+                                    <option value="Uploaded by">Uploaded by</option>
+                                    <option value="Created by">Created by</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Publicado por</label>
+                                <label class="form-label">Published by</label>
                                 <input type="text" class="form-input" id="editCreator" required>
                             </div>
                         </div>
@@ -873,21 +931,25 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Imagen Postimages</label>
+                            <label class="form-label">Level Points</label>
+                            <input type="number" class="form-input" id="editPoints" min="0" step="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Level Image URL</label>
                             <input type="url" class="form-input" id="editImgUrl" required>
                         </div>
                         <div style="display:flex; gap:8px;">
-                            <button type="submit" class="btn btn-cyan" style="flex:1; justify-content:center;">Guardar Cambios</button>
-                            <button type="button" class="btn" onclick="document.getElementById('adminEditForm').style.display='none'">Cancelar</button>
+                            <button type="submit" class="btn btn-cyan" style="flex:1; justify-content:center;">Save Changes</button>
+                            <button type="button" class="btn" onclick="document.getElementById('adminEditForm').style.display='none'">Cancel</button>
                         </div>
                     </form>
                 </div>
 
-                <!-- Sumitaciones -->
+                <!-- Submissions -->
                 <div id="adminSubsSection" style="display:none; flex-direction:column; gap:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:0.84rem; color:var(--text-secondary);">Sumitaciones de jugadores</span>
-                        <button type="button" class="btn btn-pink" onclick="deleteAllSubmissions()">🗑️ Borrar Todas</button>
+                        <span style="font-size:0.84rem; color:var(--text-secondary);">Player Submissions</span>
+                        <button type="button" class="btn btn-pink" onclick="deleteAllSubmissions()">🗑️ Delete All</button>
                     </div>
                     <div id="adminSubmissionsList" style="display:flex; flex-direction:column; gap:12px; max-height:400px; overflow-y:auto;"></div>
                 </div>
@@ -941,22 +1003,36 @@
         }
 
         let actionPromptResolver = null;
-        function askActionPrompt({title, message, input=false, placeholder='', accept='Continuar'}) {
-            document.getElementById('actionPromptTitle').textContent = title || 'Confirmar acción';
+        function askActionPrompt({title, message, input=false, placeholder='', accept='Continue'}) {
+            document.getElementById('actionPromptTitle').textContent = title || 'Confirm Action';
             document.getElementById('actionPromptMessage').textContent = message || '';
             const field = document.getElementById('actionPromptInput');
-            field.style.display = input ? 'block' : 'none';
+            document.getElementById('actionPromptInputWrap').style.display = input ? 'block' : 'none';
+            field.type = 'password';
+            document.getElementById('actionPromptEye').textContent = '◉';
             field.value = '';
             field.placeholder = placeholder;
-            field.type = input ? 'password' : 'text';
+            field.autocomplete = 'new-password';
+            field.type = 'password';
             document.getElementById('actionPromptAccept').textContent = accept;
             openModal('actionPromptModal');
             if (input) setTimeout(() => field.focus(), 100);
             return new Promise(resolve => { actionPromptResolver = resolve; });
         }
+
+        function toggleActionPromptPassword() {
+            const field = document.getElementById('actionPromptInput');
+            const eye = document.getElementById('actionPromptEye');
+            const reveal = field.type === 'password';
+            field.type = reveal ? 'text' : 'password';
+            eye.textContent = reveal ? '◎' : '◉';
+            eye.title = reveal ? 'Hide password' : 'Show password';
+            eye.setAttribute('aria-label', eye.title);
+        }
+
         function resolveActionPrompt(value) {
             const field = document.getElementById('actionPromptInput');
-            const result = value === true && field.style.display !== 'none' ? field.value : value;
+            const result = value === true && document.getElementById('actionPromptInputWrap').style.display !== 'none' ? field.value : value;
             closeModal('actionPromptModal');
             if (actionPromptResolver) actionPromptResolver(result);
             actionPromptResolver = null;
@@ -973,7 +1049,7 @@
             const el = document.getElementById(id);
             el.classList.remove('open');
             el.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
+            document.body.style.overflow = document.querySelector('.modal-backdrop.open') ? 'hidden' : '';
         }
 
         function isUserAdmin() {
@@ -1022,7 +1098,7 @@
             document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
             document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
             document.getElementById('usernameGroup').style.display = mode === 'register' ? 'flex' : 'none';
-            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta';
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
             document.getElementById('authUsername').value = '';
             document.getElementById('authEmail').value = '';
             document.getElementById('authPassword').value = '';
@@ -1038,7 +1114,7 @@
             if (window.grecaptcha && recaptchaWidgetId !== null) {
                 const token = grecaptcha.getResponse(recaptchaWidgetId);
                 if (!token) {
-                    showToast("⚠️ Completa el reCAPTCHA primero.");
+                    showToast("⚠️ Complete the reCAPTCHA first.");
                     return;
                 }
             }
@@ -1051,7 +1127,7 @@
             try {
                 if (authMode === 'register') {
                     if (!usernameInput) {
-                        showToast("⚠️ Escribe tu nombre de usuario.");
+                        showToast("⚠️ Enter your username.");
                         authSubmitting = false;
                         return;
                     }
@@ -1073,9 +1149,9 @@
                     blockingUnverifiedLogin = false;
 
                     document.getElementById('unverifiedBannerText').textContent =
-                        "📧 Cuenta creada. Te enviamos un correo de verificación: verifícalo antes de iniciar sesión.";
+                        "Account created. We sent you a verification email. Verify it before signing in.";
                     document.getElementById('unverifiedBanner').style.display = 'flex';
-                    showToast("✅ Cuenta creada. Verifica tu correo antes de iniciar sesión.");
+                    showToast("Account created. Verify your email before signing in.");
                     closeModal('authModal');
                     document.getElementById('authForm').reset();
                 } else {
@@ -1088,15 +1164,15 @@
                         await auth.signOut();
                         blockingUnverifiedLogin = false;
                         document.getElementById('unverifiedBannerText').textContent =
-                            "⚠️ No puedes iniciar sesión hasta verificar tu correo electrónico. Revisa tu bandeja o spam.";
+                            "You cannot sign in until your email is verified. Check your inbox or spam folder.";
                         document.getElementById('unverifiedBanner').style.display = 'flex';
-                        showToast("❌ Debes verificar tu correo antes de iniciar sesión.");
+                        showToast("You must verify your email before signing in.");
                         return;
                     }
 
                     blockingUnverifiedLogin = false;
                     document.getElementById('unverifiedBanner').style.display = 'none';
-                    showToast("✅ Sesión iniciada.");
+                    showToast("Signed in successfully.");
                     closeModal('authModal');
                     document.getElementById('authForm').reset();
                 }
@@ -1114,34 +1190,34 @@
         async function logoutUser() {
             await auth.signOut();
             closeModal('editProfileModal');
-            showToast("Sesión cerrada.");
+            showToast("Signed out.");
         }
 
         async function resendVerificationEmail() {
             if (!currentUser) {
-                showToast("📧 Revisa el correo que se envió al registrarte (incluyendo spam).");
+                showToast("Check the verification email sent when you registered (including spam).");
                 return;
             }
             try {
                 await currentUser.sendEmailVerification();
-                showToast("📧 Correo de verificación reenviado.");
+                showToast("📧 Verification email resent.");
             } catch (err) {
-                showToast("⚠️ Espera un momento antes de reenviar.");
+                showToast("Please wait a moment before resending.");
             }
         }
 
         async function refreshVerificationStatus() {
             if (!currentUser) {
-                showToast("Inicia sesión con tu correo ya verificado para entrar.");
+                showToast("Sign in with your verified email address to continue.");
                 return;
             }
             await currentUser.reload();
             currentUser = auth.currentUser;
             if (currentUser.emailVerified) {
                 document.getElementById('unverifiedBanner').style.display = 'none';
-                showToast("✅ ¡Correo verificado!");
+                showToast("✅ Email verified!");
             } else {
-                showToast("⚠️ Aún no figura como verificado.");
+                showToast("⚠️ Your email is not verified yet.");
             }
         }
 
@@ -1154,7 +1230,7 @@
                 currentUserProfile = null;
                 renderLoggedOutNav();
                 document.getElementById('unverifiedBannerText').textContent =
-                    "⚠️ Tu correo aún no está verificado. Verifícalo antes de iniciar sesión.";
+                    "Your email is not verified. Verify it before signing in.";
                 document.getElementById('unverifiedBanner').style.display = 'flex';
                 return;
             }
@@ -1179,7 +1255,7 @@
                 }
             } else {
                 currentUserProfile = {
-                    username: user.displayName || "Jugador",
+                    username: user.displayName || "Player",
                     email: user.email,
                     bio: "",
                     avatarBase64: "",
@@ -1189,7 +1265,7 @@
                 await userRef.set(currentUserProfile);
             }
 
-            const displayUser = currentUserProfile.username || user.displayName || "Jugador";
+            const displayUser = currentUserProfile.username || user.displayName || "Player";
             const avatarSrc = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
 
             let html = `
@@ -1197,10 +1273,11 @@
                     <img src="${escapeHtml(avatarSrc)}" alt="Avatar">
                     <span>${escapeHtml(displayUser)}</span>
                 </div>
-                <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
-                <button class="btn" onclick="openEditProfileModal()">Editar perfil</button>
-                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Niveles Aprobados</button>
-                <button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>
+                <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
+                <button class="btn" onclick="openEditProfileModal()">Edit Profile</button>
+                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Approved Levels</button>
+                <button class="btn btn-green" onclick="openSubmissionModal()">+ Submit Record</button>
+                <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>
             `;
 
             if (isUserAdmin()) {
@@ -1213,8 +1290,8 @@
 
         function renderLoggedOutNav() {
             document.getElementById('navActions').innerHTML = `
-                <button class="btn btn-cyan" onclick="openAuthModal('login')">Iniciar Sesión</button>
-                <button class="btn" onclick="openAuthModal('register')">Crear Cuenta</button>
+                <button class="btn btn-cyan" onclick="openAuthModal('login')">Sign In</button>
+                <button class="btn" onclick="openAuthModal('register')">Create Account</button>
             `;
         }
 
@@ -1223,6 +1300,7 @@
             usersData = [];
             snap.forEach(doc => usersData.push({ id: doc.id, ...doc.data() }));
             renderLeaderboards();
+            updateHeroStats();
             if (document.getElementById('usersView').style.display === 'flex') renderUsersList();
         });
 
@@ -1239,7 +1317,7 @@
             const changedMs = changedAt && changedAt.toDate ? changedAt.toDate().getTime() : (changedAt ? new Date(changedAt).getTime() : 0);
             const nextChange = changedMs ? changedMs + 14 * 24 * 60 * 60 * 1000 : 0;
             const hint = document.getElementById('usernameCooldownHint');
-            hint.textContent = nextChange > Date.now() ? 'Podrás cambiar tu usuario de nuevo el ' + new Date(nextChange).toLocaleDateString() + '.' : 'Puedes cambiar tu usuario. Se requiere tu contraseña actual.';
+            hint.textContent = nextChange > Date.now() ? 'You can change your username again on ' + new Date(nextChange).toLocaleDateString() + '.' : 'You can change your username. Your current password is required.';
             document.getElementById('credCurrentPassword').value = "";
             document.getElementById('credNewEmail').value = "";
             document.getElementById('credNewPassword').value = "";
@@ -1250,7 +1328,7 @@
             const file = e.target.files[0];
             if (!file) return;
             if (file.size > 1024 * 1024) {
-                showToast("⚠️ La foto de perfil debe pesar máximo 1 MB.");
+                showToast("Your profile picture must be 1 MB or smaller.");
                 e.target.value = "";
                 return;
             }
@@ -1270,7 +1348,7 @@
             const oldUsername = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || '';
             const newBio = document.getElementById('editProfileBio').value.trim();
             const usernameChanged = newUsername.toLowerCase() !== oldUsername.toLowerCase();
-            if (!newUsername) { showToast('Escribe un nombre de usuario.', 'warning'); return; }
+            if (!newUsername) { showToast('Enter a username.', 'warning'); return; }
 
             const updatePayload = { bio: newBio };
             if (pendingAvatarBase64 !== null) updatePayload.avatarBase64 = pendingAvatarBase64;
@@ -1283,11 +1361,11 @@
                     const remaining = changedMs + cooldownMs - Date.now();
                     if (changedMs && remaining > 0) {
                         const days = Math.ceil(remaining / (24 * 60 * 60 * 1000));
-                        showToast('Aún no puedes cambiar tu usuario. Faltan ' + days + ' día(s).', 'warning');
+                        showToast("You can't change your username yet. " + days + ' day(s) remaining.', 'warning');
                         return;
                     }
                     const password = document.getElementById('usernameCurrentPassword').value;
-                    if (!password) { showToast('Introduce tu contraseña actual para cambiar el usuario.', 'warning'); return; }
+                    if (!password) { showToast('Enter your current password to change your username.', 'warning'); return; }
                     const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
                     await currentUser.reauthenticateWithCredential(credential);
                     updatePayload.username = newUsername;
@@ -1299,11 +1377,11 @@
                 currentUserProfile = { ...(currentUserProfile || {}), ...updatePayload };
                 if (usernameChanged) currentUserProfile.username = newUsername;
                 pendingAvatarBase64 = null;
-                showToast('Perfil actualizado.');
+                showToast('Profile updated.');
                 closeModal('editProfileModal');
                 await refreshCurrentUserNav();
             } catch (err) {
-                showToast('No se pudo actualizar el perfil: ' + err.message, 'error');
+                showToast("Could not update profile: " + err.message, 'error');
             }
         }
 
@@ -1311,15 +1389,16 @@
             if (!currentUser) return;
             const snap = await db.collection('users').doc(currentUser.uid).get();
             if (snap.exists) currentUserProfile = snap.data();
-            const name = currentUserProfile.username || currentUser.displayName || 'Jugador';
+            const name = currentUserProfile.username || currentUser.displayName || 'Player';
             const avatar = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
             const nav = document.getElementById('navActions');
             const adminButton = isUserAdmin() ? '<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>' : '';
             nav.innerHTML = `<div class="user-chip"><img src="${escapeHtml(avatar)}" alt="Avatar"><span>${escapeHtml(name)}</span></div>
-                <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
-                <button class="btn" onclick="openEditProfileModal()">Editar perfil</button>
-                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Niveles Aprobados</button>
-                <button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>${adminButton}`;
+                <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
+                <button class="btn" onclick="openEditProfileModal()">Edit Profile</button>
+                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Approved Levels</button>
+                <button class="btn btn-green" onclick="openSubmissionModal()">+ Submit Record</button>
+                <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>${adminButton}`;
         }
 
         async function handleUpdateCredentials(e) {
@@ -1330,7 +1409,7 @@
             const newPass = document.getElementById('credNewPassword').value;
 
             if (!newEmail && !newPass) {
-                showToast("⚠️ Escribe un nuevo correo o una nueva contraseña.");
+                showToast("Enter a new email address or a new password.");
                 return;
             }
 
@@ -1341,11 +1420,11 @@
                 if (newEmail && newEmail !== currentUser.email) {
                     await currentUser.verifyBeforeUpdateEmail(newEmail);
                     await db.collection('users').doc(currentUser.uid).update({ email: newEmail });
-                    showToast("📧 Se envió un enlace al nuevo correo para confirmar el cambio.");
+                    showToast("A confirmation link was sent to your new email address.");
                 }
                 if (newPass) {
                     await currentUser.updatePassword(newPass);
-                    showToast("🔐 Contraseña actualizada.");
+                    showToast("Password updated.");
                 }
                 document.getElementById('credCurrentPassword').value = "";
                 document.getElementById('credNewEmail').value = "";
@@ -1355,30 +1434,36 @@
             }
         }
 
-        // Modal de Niveles Aprobados (botón aparte)
-        function openApprovedLevelsModal() {
+        // Modal de Approved Levels (botón aparte)
+        async function openApprovedLevelsModal() {
             if (!currentUser) return;
+            try {
+                const latestProfile = await db.collection('users').doc(currentUser.uid).get();
+                if (latestProfile.exists) currentUserProfile = latestProfile.data();
+            } catch (err) {
+                showToast("Could not refresh your approved levels.", 'error');
+            }
             const passed = (currentUserProfile && Array.isArray(currentUserProfile.passedLevels))
                 ? currentUserProfile.passedLevels
                 : [];
             const box = document.getElementById('approvedLevelsList');
             if (!passed.length) {
-                box.innerHTML = `<div class="empty-state">Aún no tienes niveles aprobados.</div>`;
+                box.innerHTML = `<div class="empty-state">You don't have any approved levels yet.</div>`;
             } else {
                 box.innerHTML = passed.map(lvlName => `
-                    <div class="victor-item">
-                        <span class="victor-name">${escapeHtml(lvlName)}</span>
-                        <span class="victor-badge">Aprobado</span>
+                    <div class="completion-item">
+                        <span class="completion-name">${escapeHtml(lvlName)}</span>
+                        <span class="completion-badge">Approved</span>
                     </div>
                 `).join('');
             }
             openModal('approvedLevelsModal');
         }
 
-        // Clave secreta de Admin guardada en users/{uid} en cada acción admin
+        // Admin password de Admin guardada en users/{uid} en cada acción admin
         async function verifyAdminSecretKey() {
             if (!isUserAdmin()) {
-                showToast("❌ Acceso denegado.");
+                showToast("❌ Access denied.");
                 return false;
             }
 
@@ -1389,35 +1474,35 @@
 
             if (!savedKey) {
                 const created = await askActionPrompt({
-                    title: 'Configurar clave de administrador',
-                    message: 'Crea una clave secreta para proteger las acciones del panel de administrador.',
+                    title: 'Set Admin Password',
+                    message: 'Create an admin password to protect admin actions.',
                     input: true,
-                    placeholder: 'Clave secreta',
-                    accept: 'Guardar clave'
+                    placeholder: 'Admin password',
+                    accept: 'Save Password'
                 });
                 if (!created || !created.trim()) {
-                    showToast("⚠️ Acción cancelada: necesitas crear tu clave secreta.");
+                    showToast("⚠️ Action cancelled: you must create an admin password.");
                     return false;
                 }
                 savedKey = created.trim();
                 await userDocRef.set({ secretPassword: savedKey }, { merge: true });
                 currentUserProfile = { ...(currentUserProfile || {}), secretPassword: savedKey };
-                showToast("✅ Clave secreta guardada en tu documento de usuario de Firebase.");
+                showToast("✅ Admin password saved.");
                 return true;
             }
 
             const entered = await askActionPrompt({
-                title: 'Verificación de administrador',
-                message: 'Introduce tu clave secreta para continuar.',
+                title: 'Admin Verification',
+                message: 'Enter your admin password to continue.',
                 input: true,
-                placeholder: 'Clave secreta',
-                accept: 'Verificar'
+                placeholder: 'Admin password',
+                accept: 'Verify'
             });
             if (entered === savedKey) {
                 return true;
             }
             if (entered !== null) {
-                showToast("❌ Clave secreta incorrecta.");
+                showToast("❌ Incorrect admin password.");
             }
             return false;
         }
@@ -1435,10 +1520,16 @@
             levelsData = [];
             snap.forEach(doc => levelsData.push({ id: doc.id, ...doc.data() }));
             renderDemonList();
+            updateHeroStats();
             populateExistingLevelsDropdown();
             renderAdminLevelsList();
             renderLeaderboards();
         });
+
+        function displayCreatorLabel(value) {
+            const labels = { 'Publicado por': 'Published by', 'Subido por': 'Uploaded by', 'Creado por': 'Created by' };
+            return labels[value] || value || 'Published by';
+        }
 
         function renderDemonList() {
             const container = document.getElementById('demonList');
@@ -1446,7 +1537,7 @@
             container.innerHTML = '';
 
             if (!levelsData.length) {
-                container.innerHTML = `<div class="empty-state">Aún no hay niveles en la Demon List.</div>`;
+                container.innerHTML = `<div class="empty-state">There are no levels in the Demon List yet.</div>`;
                 document.getElementById('visible-count').textContent = '0';
                 return;
             }
@@ -1460,7 +1551,7 @@
                 count++;
 
                 let rankClass = 'rank-standard';
-                let badge = `<span class="click-hint">Ver info →</span>`;
+                let badge = `<span class="click-hint">View details →</span>`;
                 if (rank === 1) { rankClass = 'rank-1'; badge = `<span class="tier-tag">TOP 1</span>`; }
                 else if (rank === 2) { rankClass = 'rank-2'; badge = `<span class="tier-tag">TOP 2</span>`; }
                 else if (rank === 3) { rankClass = 'rank-3'; badge = `<span class="tier-tag">TOP 3</span>`; }
@@ -1484,11 +1575,15 @@
                         </div>
                         <div class="details-grid">
                             <div class="meta-chip">
-                                <span class="meta-label">${escapeHtml(level.creatorLabel || 'Publicado por')}</span>
+                                <span class="meta-label">Points</span>
+                                <span class="meta-value">${Number(level.points ?? (Math.pow(Math.max(1, levelsData.length - rank + 1), 2) * 10)).toLocaleString()} pts</span>
+                            </div>
+                            <div class="meta-chip">
+                                <span class="meta-label">${escapeHtml(displayCreatorLabel(level.creatorLabel))}</span>
                                 <span class="meta-value">${escapeHtml(level.creator)}</span>
                             </div>
                             <div class="meta-chip">
-                                <span class="meta-label">Verificado por</span>
+                                <span class="meta-label">Verified by</span>
                                 <span class="meta-value">${escapeHtml(level.verifier)}</span>
                             </div>
                         </div>
@@ -1500,7 +1595,7 @@
 
             document.getElementById('visible-count').textContent = count;
             if (!count) {
-                container.innerHTML = `<div class="empty-state">Sin resultados para tu búsqueda.</div>`;
+                container.innerHTML = `<div class="empty-state">No results found for your search.</div>`;
             }
         }
 
@@ -1508,20 +1603,22 @@
             document.getElementById('modalImg').src = level.img;
             document.getElementById('modalRank').textContent = `#${level.rank}`;
             document.getElementById('modalTitle').textContent = level.title;
-            document.getElementById('modalCreatorLine').innerHTML = `${escapeHtml(level.creatorLabel || 'Publicado por')} <strong>${escapeHtml(level.creator)}</strong>`;
+            document.getElementById('modalCreatorLine').innerHTML = `${escapeHtml(displayCreatorLabel(level.creatorLabel))} <strong>${escapeHtml(level.creator)}</strong>`;
             document.getElementById('modalVerifier').textContent = level.verifier;
+            const legacyPts = Math.pow(Math.max(1, levelsData.length - (Number(level.rank) || levelsData.length) + 1), 2) * 10;
+            document.getElementById('modalLevelPoints').textContent = `${Number(level.points ?? legacyPts).toLocaleString()} pts`;
 
             const vBox = document.getElementById('modalVictors');
-            const raw = (level.victors || 'Ninguno').trim();
-            if (!raw || raw.toLowerCase() === 'ninguno') {
-                vBox.innerHTML = `<div style="color:var(--text-secondary); font-style:italic;">Ninguno</div>`;
+            const raw = (level.victors || 'None').trim();
+            if (!raw || raw.toLowerCase() === 'none' || raw.toLowerCase() === 'ninguno') {
+                vBox.innerHTML = `<div style="color:var(--text-secondary); font-style:italic;">None</div>`;
             } else {
                 vBox.innerHTML = raw.split(',').map(v => v.trim()).filter(Boolean).map(entry => {
                     if (entry.includes(':')) {
                         const [b, p] = entry.split(':');
-                        return `<div class="victor-item"><span class="victor-name">${escapeHtml(p.trim())}</span><span class="victor-badge">${escapeHtml(b.trim())}</span></div>`;
+                        return `<div class="completion-item"><span class="completion-name">${escapeHtml(p.trim())}</span><span class="completion-badge">${escapeHtml(b.trim())}</span></div>`;
                     }
-                    return `<div class="victor-item"><span class="victor-name">${escapeHtml(entry)}</span></div>`;
+                    return `<div class="completion-item"><span class="completion-name">${escapeHtml(entry)}</span></div>`;
                 }).join('');
             }
             openModal('levelModal');
@@ -1537,6 +1634,16 @@
             });
         });
 
+        function updateHeroStats() {
+            const levelsEl = document.getElementById('heroLevels');
+            const playersEl = document.getElementById('heroPlayers');
+            const completionsEl = document.getElementById('heroCompletions');
+            if (levelsEl) levelsEl.textContent = levelsData.length.toLocaleString();
+            if (playersEl) playersEl.textContent = usersData.length.toLocaleString();
+            const total = usersData.reduce((sum, user) => sum + (Array.isArray(user.passedLevels) ? user.passedLevels.length : 0), 0);
+            if (completionsEl) completionsEl.textContent = total.toLocaleString();
+        }
+
         // Leaderboards
         function renderLeaderboards() {
             const mostContainer = document.getElementById('lbMostLevels');
@@ -1548,7 +1655,7 @@
             levelsData.forEach(lvl => {
                 const pos = Number(lvl.rank) || totalLevels;
                 const weight = Math.max(1, totalLevels - pos + 1);
-                levelPointsMap[lvl.title.trim().toLowerCase()] = weight * weight * 10;
+                levelPointsMap[lvl.title.trim().toLowerCase()] = Number.isFinite(Number(lvl.points)) && lvl.points !== undefined && lvl.points !== null ? Math.max(0, Number(lvl.points)) : weight * weight * 10;
             });
 
             const stats = {};
@@ -1559,21 +1666,21 @@
             }
 
             usersData.forEach(u => {
-                const uname = u.username || u.email || 'Jugador';
+                const uname = u.username || u.email || 'Player';
                 const passed = Array.isArray(u.passedLevels) ? u.passedLevels : [];
                 const p = ensurePlayer(uname);
                 passed.forEach(lvlTitle => {
                     p.count += 1;
-                    p.points += (levelPointsMap[lvlTitle.trim().toLowerCase()] || 25);
+                    p.points += (levelPointsMap[lvlTitle.trim().toLowerCase()] ?? 25);
                 });
             });
 
             levelsData.forEach(lvl => {
                 const pos = Number(lvl.rank) || totalLevels;
                 const weight = Math.max(1, totalLevels - pos + 1);
-                const pts = weight * weight * 10;
+                const pts = Number.isFinite(Number(lvl.points)) && lvl.points !== undefined && lvl.points !== null ? Math.max(0, Number(lvl.points)) : weight * weight * 10;
                 const raw = (lvl.victors || '').trim();
-                if (raw && raw.toLowerCase() !== 'ninguno') {
+                if (raw && raw.toLowerCase() !== 'none' && raw.toLowerCase() !== 'ninguno') {
                     raw.split(',').forEach(entry => {
                         const clean = entry.includes(':') ? entry.split(':')[1].trim() : entry.trim();
                         if (!clean) return;
@@ -1589,8 +1696,8 @@
 
             const list = Object.values(stats).filter(x => x.count > 0);
             if (!list.length) {
-                mostContainer.innerHTML = `<div class="empty-state">Aún no hay completaciones aprobadas.</div>`;
-                hardContainer.innerHTML = `<div class="empty-state">Aún no hay completaciones aprobadas.</div>`;
+                mostContainer.innerHTML = `<div class="empty-state">No approved victors yet.</div>`;
+                hardContainer.innerHTML = `<div class="empty-state">No approved victors yet.</div>`;
                 return;
             }
 
@@ -1601,7 +1708,7 @@
                 <div class="lb-row">
                     <span class="lb-pos">#${i + 1}</span>
                     <span class="lb-player">${escapeHtml(p.name)}</span>
-                    <span class="lb-score">${p.count} ${p.count === 1 ? 'nivel' : 'niveles'}</span>
+                    <span class="lb-score">${p.count} ${p.count === 1 ? 'level' : 'levels'}</span>
                 </div>
             `).join('');
 
@@ -1629,17 +1736,32 @@
             e.preventDefault();
             if (!(await verifyAdminSecretKey())) return;
 
+            const addedLevelTitle = document.getElementById('addTitle').value.trim();
+            const pendingSubmissionId = document.getElementById('addSubmissionId').value;
             await db.collection('levels').add({
                 rank: parseInt(document.getElementById('addRank').value, 10),
                 title: document.getElementById('addTitle').value.trim(),
                 creatorLabel: document.getElementById('addCreatorLabel').value,
                 creator: document.getElementById('addCreator').value.trim(),
                 verifier: document.getElementById('addVerifier').value.trim(),
-                victors: document.getElementById('addVictors').value.trim() || "Ninguno",
+                victors: document.getElementById('addVictors').value.trim() || "None",
                 img: document.getElementById('addImgUrl').value.trim(),
+                points: Math.max(0, parseInt(document.getElementById('addPoints').value, 10) || 0),
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            showToast("✅ Nivel añadido.");
+            if (pendingSubmissionId) {
+                const submitted = submissionsData.find(x => x.id === pendingSubmissionId);
+                if (submitted && submitted.senderUid) {
+                    await db.collection('users').doc(submitted.senderUid).set({
+                        passedLevels: firebase.firestore.FieldValue.arrayUnion(addedLevelTitle)
+                    }, { merge: true });
+                }
+                await db.collection('submissions').doc(pendingSubmissionId).delete();
+                clearAddSubmissionContext();
+                showToast("Level added and the submitter's completion was approved.");
+            } else {
+                showToast("Level added.");
+            }
             document.getElementById('adminAddLevelForm').reset();
         }
 
@@ -1651,10 +1773,11 @@
                     <div>
                         <strong style="color:var(--accent-cyan); font-family:'Orbitron',sans-serif;">#${lvl.rank}</strong>
                         <strong style="margin-left:8px;">${escapeHtml(lvl.title)}</strong>
+                        <small style="display:block;color:var(--text-secondary);margin-top:4px;">${Number(lvl.points ?? (Math.pow(Math.max(1, levelsData.length - (Number(lvl.rank) || levelsData.length) + 1), 2) * 10)).toLocaleString()} pts</small>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn btn-cyan" style="padding:5px 10px; font-size:0.76rem;" onclick="loadLevelIntoEditForm('${lvl.id}')">Editar</button>
-                        <button type="button" class="btn btn-pink" style="padding:5px 10px; font-size:0.76rem;" onclick="deleteLevel('${lvl.id}', '${escapeHtml(lvl.title)}')">Borrar</button>
+                        <button type="button" class="btn btn-cyan" style="padding:5px 10px; font-size:0.76rem;" onclick="loadLevelIntoEditForm('${lvl.id}')">Edit</button>
+                        <button type="button" class="btn btn-pink" style="padding:5px 10px; font-size:0.76rem;" onclick="deleteLevel('${lvl.id}', '${escapeHtml(lvl.title)}')">Delete</button>
                     </div>
                 </div>
             `).join('');
@@ -1666,12 +1789,44 @@
             document.getElementById('editLevelDocId').value = lvl.id;
             document.getElementById('editRank').value = lvl.rank;
             document.getElementById('editTitle').value = lvl.title;
-            document.getElementById('editCreatorLabel').value = lvl.creatorLabel || 'Publicado por';
+            document.getElementById('editCreatorLabel').value = displayCreatorLabel(lvl.creatorLabel);
             document.getElementById('editCreator').value = lvl.creator;
             document.getElementById('editVerifier').value = lvl.verifier;
-            document.getElementById('editVictors').value = lvl.victors || 'Ninguno';
+            document.getElementById('editVictors').value = lvl.victors || 'None';
             document.getElementById('editImgUrl').value = lvl.img;
+            document.getElementById('editPoints').value = (lvl.points !== undefined && lvl.points !== null) ? Number(lvl.points) : Math.pow(Math.max(1, levelsData.length - (Number(lvl.rank) || levelsData.length) + 1), 2) * 10;
             document.getElementById('adminEditForm').style.display = 'flex';
+        }
+
+
+        async function replacePassedLevelTitle(oldTitle, newTitle) {
+            if (!oldTitle || oldTitle === newTitle) return;
+            const snap = await db.collection('users').where('passedLevels', 'array-contains', oldTitle).get();
+            let batch = db.batch();
+            let count = 0;
+            for (const doc of snap.docs) {
+                const data = doc.data();
+                const current = Array.isArray(data.passedLevels) ? data.passedLevels : [];
+                const updated = current.map(name => name === oldTitle ? newTitle : name);
+                batch.set(doc.ref, { passedLevels: updated }, { merge: true });
+                count++;
+                if (count % 450 === 0) { await batch.commit(); batch = db.batch(); }
+            }
+            if (count % 450 !== 0) await batch.commit();
+        }
+
+        async function removePassedLevelTitle(title) {
+            if (!title) return;
+            const snap = await db.collection('users').where('passedLevels', 'array-contains', title).get();
+            let batch = db.batch();
+            let count = 0;
+            for (const doc of snap.docs) {
+                const current = Array.isArray(doc.data().passedLevels) ? doc.data().passedLevels : [];
+                batch.set(doc.ref, { passedLevels: current.filter(name => name !== title) }, { merge: true });
+                count++;
+                if (count % 450 === 0) { await batch.commit(); batch = db.batch(); }
+            }
+            if (count % 450 !== 0) await batch.commit();
         }
 
         async function handleAdminUpdateLevel(e) {
@@ -1679,34 +1834,41 @@
             if (!(await verifyAdminSecretKey())) return;
 
             const id = document.getElementById('editLevelDocId').value;
+            const oldLevel = levelsData.find(level => level.id === id);
+            const oldTitle = oldLevel ? oldLevel.title : '';
+            const newTitle = document.getElementById('editTitle').value.trim();
             await db.collection('levels').doc(id).update({
                 rank: parseInt(document.getElementById('editRank').value, 10),
-                title: document.getElementById('editTitle').value.trim(),
+                title: newTitle,
                 creatorLabel: document.getElementById('editCreatorLabel').value,
                 creator: document.getElementById('editCreator').value.trim(),
                 verifier: document.getElementById('editVerifier').value.trim(),
-                victors: document.getElementById('editVictors').value.trim() || 'Ninguno',
-                img: document.getElementById('editImgUrl').value.trim()
+                victors: document.getElementById('editVictors').value.trim() || 'None',
+                img: document.getElementById('editImgUrl').value.trim(),
+                points: Math.max(0, parseInt(document.getElementById('editPoints').value, 10) || 0)
             });
-            showToast("✅ Nivel actualizado.");
+            if (oldTitle && oldTitle !== newTitle) await replacePassedLevelTitle(oldTitle, newTitle);
+            showToast("Level updated.");
             document.getElementById('adminEditForm').style.display = 'none';
         }
 
         async function deleteLevel(id, title) {
             if (!(await verifyAdminSecretKey())) return;
-            if (await askActionPrompt({title:'Eliminar nivel', message:`¿Seguro que quieres eliminar "${title}"?`, accept:'Eliminar'}) !== true) return;
+            if (await askActionPrompt({title:'Delete Level', message:`Are you sure you want to delete "${title}"?`, accept:'Delete'}) !== true) return;
+            const existing = levelsData.find(level => level.id === id);
             await db.collection('levels').doc(id).delete();
-            showToast("🗑️ Nivel eliminado.");
+            if (existing) await removePassedLevelTitle(existing.title);
+            showToast("Level deleted.");
         }
 
-        // Sumitaciones
+        // Submissions
         function openSubmissionModal() {
             if (!currentUser) {
                 openAuthModal('login');
                 return;
             }
             if (!currentUser.emailVerified) {
-                showToast("⚠️ Verifica tu correo antes de enviar sumitaciones.");
+                showToast("⚠️ Verify your email before submitting records.");
                 return;
             }
             document.getElementById('subPlayerName').value =
@@ -1724,7 +1886,7 @@
 
         function toggleSubmissionFields() {
             const type = document.getElementById('subType').value;
-            document.getElementById('subExistingLevelGroup').style.display = type === 'victor' ? 'flex' : 'none';
+            document.getElementById('subExistingLevelGroup').style.display = type === 'completion' ? 'flex' : 'none';
             document.getElementById('subNewLevelFields').style.display = type === 'new_level' ? 'flex' : 'none';
         }
 
@@ -1742,22 +1904,22 @@
             if (!currentUser || !currentUser.emailVerified) return;
 
             const type = document.getElementById('subType').value;
-            const playerName = document.getElementById('subPlayerName').value.trim();
+            const playerName = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || 'Player';
             const file = document.getElementById('subImageFile').files[0];
 
             let imageBase64 = "";
             if (file) {
                 if (file.size > 1024 * 1024) {
-                    showToast("⚠️ La imagen supera 1 MB.");
+                    showToast("⚠️ The image exceeds 1 MB.");
                     return;
                 }
                 imageBase64 = await fileToBase64(file);
             } else {
-                showToast("Adjunta una imagen de prueba para demostrar que completaste el nivel.", 'warning');
+                showToast("Attach an image proving that you completed the level.", 'warning');
                 return;
             }
 
-            const senderUsername = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || playerName;
+            const senderUsername = playerName;
 
             const payload = {
                 type,
@@ -1768,7 +1930,7 @@
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             };
 
-            if (type === 'victor') {
+            if (type === 'completion') {
                 const lvl = levelsData.find(l => l.id === document.getElementById('subExistingLevelSelect').value);
                 if (!lvl) return;
                 payload.levelId = lvl.id;
@@ -1778,14 +1940,14 @@
                 const newName = document.getElementById('subNewLevelName').value.trim();
                 const newCreator = document.getElementById('subNewLevelCreator').value.trim();
                 const suggestedRank = document.getElementById('subSuggestedRank').value;
-                if (!newName || !newCreator) { showToast('Completa el nombre del nivel y su creador/publicador.', 'warning'); return; }
+                if (!newName || !newCreator) { showToast('Enter the level name and its creator/publisher.', 'warning'); return; }
                 payload.newLevelName = newName;
                 payload.newLevelCreator = newCreator;
                 payload.suggestedRank = suggestedRank ? parseInt(suggestedRank, 10) : levelsData.length + 1;
             }
 
             await db.collection('submissions').add(payload);
-            showToast("✅ Sumitación enviada.");
+            showToast("✅ Submission sent.");
             document.getElementById('submissionForm').reset();
             toggleSubmissionFields();
             closeModal('submitRecordModal');
@@ -1805,45 +1967,45 @@
             const box = document.getElementById('adminSubmissionsList');
             if (!box) return;
             if (!submissionsData.length) {
-                box.innerHTML = `<div class="empty-state">No hay sumitaciones pendientes.</div>`;
+                box.innerHTML = `<div class="empty-state">No pending submissions.</div>`;
                 return;
             }
 
             box.innerHTML = submissionsData.map(sub => {
                 const isNew = sub.type === 'new_level';
-                const whoSent = sub.senderUsername || sub.playerName || 'Usuario';
+                const whoSent = sub.senderUsername || sub.playerName || 'Player';
                 const badge = isNew
-                    ? `<span class="tier-tag" style="background:rgba(255,0,85,0.2); color:#ff5c93;">NIVEL NUEVO</span>`
-                    : `<span class="tier-tag" style="background:rgba(0,240,255,0.2); color:var(--accent-cyan);">COMPLETACIÓN</span>`;
+                    ? `<span class="tier-tag" style="background:rgba(255,0,85,0.2); color:#ff5c93;">NEW LEVEL</span>`
+                    : `<span class="tier-tag" style="background:rgba(0,240,255,0.2); color:var(--accent-cyan);">COMPLETION</span>`;
 
                 const details = isNew
-                    ? `<div><strong>Nivel:</strong> ${escapeHtml(sub.newLevelName)} (${escapeHtml(sub.newLevelCreator)}) — Top #${sub.suggestedRank || '?'}</div>
-                       <div><strong>Jugador:</strong> ${escapeHtml(sub.playerName)}</div>`
-                    : `<div><strong>Nivel completado:</strong> #${sub.levelRank} ${escapeHtml(sub.levelTitle)}</div>
-                       <div><strong>Victor:</strong> ${escapeHtml(sub.playerName)}</div>`;
+                    ? `<div><strong>Level:</strong> ${escapeHtml(sub.newLevelName)} (${escapeHtml(sub.newLevelCreator)}) — Top #${sub.suggestedRank || '?'}</div>
+                       <div><strong>Player:</strong> ${escapeHtml(sub.playerName)}</div>`
+                    : `<div><strong>Completed Level:</strong> #${sub.levelRank} ${escapeHtml(sub.levelTitle)}</div>
+                       <div><strong>Completion:</strong> ${escapeHtml(sub.playerName)}</div>`;
 
                 const actionBtn = isNew
-                    ? `<button type="button" class="btn btn-cyan" onclick="prefillAddLevelFromSub('${sub.id}')">Usar en + Añadir Nivel</button>`
-                    : `<button type="button" class="btn btn-green" onclick="approveVictorSubmission('${sub.id}')">✓ Aprobar Completación</button>`;
+                    ? `<button type="button" class="btn btn-cyan" onclick="prefillAddLevelFromSub('${sub.id}')">Use in + Add Level</button>`
+                    : `<button type="button" class="btn btn-green" onclick="approveCompletionSubmission('${sub.id}')">✓ Approve Completion</button>`;
 
                 return `
                     <div class="submission-card">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                             ${badge}
-                            <span style="font-size:0.8rem; color:var(--accent-cyan); font-weight:700;">Mandado por: @${escapeHtml(whoSent)}</span>
+                            <span style="font-size:0.8rem; color:var(--accent-cyan); font-weight:700;">Submitted by: @${escapeHtml(whoSent)}</span>
                         </div>
                         ${details}
                         ${sub.imageBase64 ? `<img src="${sub.imageBase64}" class="submission-img" alt="Captura">` : ''}
                         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
                             ${actionBtn}
-                            <button type="button" class="btn btn-pink" onclick="deleteSingleSubmission('${sub.id}')">🗑️ Borrar</button>
+                            <button type="button" class="btn btn-pink" onclick="deleteSingleSubmission('${sub.id}')">🗑️ Delete</button>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        async function approveVictorSubmission(subId) {
+        async function approveCompletionSubmission(subId) {
             if (!(await verifyAdminSecretKey())) return;
             const sub = submissionsData.find(s => s.id === subId);
             if (!sub) return;
@@ -1851,8 +2013,8 @@
             if (!lvl) return;
 
             const currentVictors = (lvl.victors || '').trim();
-            const updatedVictors = (!currentVictors || currentVictors.toLowerCase() === 'ninguno')
-                ? `First Victor: ${sub.playerName}`
+            const updatedVictors = (!currentVictors || (currentVictors.toLowerCase() === 'none' || currentVictors.toLowerCase() === 'ninguno'))
+                ? `First Completion: ${sub.playerName}`
                 : `${currentVictors}, ${sub.playerName}`;
 
             await db.collection('levels').doc(lvl.id).update({ victors: updatedVictors });
@@ -1864,7 +2026,12 @@
             }
 
             await db.collection('submissions').doc(subId).delete();
-            showToast(`✅ Aprobado: ${sub.playerName} completó ${lvl.title}.`);
+            showToast(`Approved: ${sub.playerName} completed ${lvl.title}.`);
+        }
+
+        function clearAddSubmissionContext() {
+            document.getElementById('addSubmissionId').value = '';
+            document.getElementById('addSubmissionContext').style.display = 'none';
         }
 
         function prefillAddLevelFromSub(subId) {
@@ -1875,24 +2042,27 @@
             document.getElementById('addTitle').value = sub.newLevelName || '';
             document.getElementById('addCreator').value = sub.newLevelCreator || '';
             document.getElementById('addVerifier').value = sub.playerName || '';
-            document.getElementById('addVictors').value = 'Ninguno';
-            showToast("📋 Datos pasados al formulario.");
+            document.getElementById('addVictors').value = sub.playerName || 'None';
+            document.getElementById('addSubmissionId').value = sub.id;
+            document.getElementById('addSubmissionContext').style.display = 'flex';
+            document.getElementById('addSubmissionContextText').textContent = `Approving completion for @${sub.senderUsername || sub.playerName || 'Player'}`;
+            showToast("Details copied to the form.");
         }
 
         async function deleteSingleSubmission(subId) {
             if (!(await verifyAdminSecretKey())) return;
             await db.collection('submissions').doc(subId).delete();
-            showToast("🗑️ Sumitación borrada.");
+            showToast("🗑️ Submission deleted.");
         }
 
         async function deleteAllSubmissions() {
             if (!(await verifyAdminSecretKey())) return;
             if (!submissionsData.length) return;
-            if (await askActionPrompt({title:'Borrar sumitaciones', message:`¿Seguro que quieres borrar todas las ${submissionsData.length} sumitaciones?`, accept:'Borrar todas'}) !== true) return;
+            if (await askActionPrompt({title:'Delete submissions', message:`Are you sure you want to delete all ${submissionsData.length} submissions?`, accept:'Delete todas'}) !== true) return;
             const batch = db.batch();
             submissionsData.forEach(s => batch.delete(db.collection('submissions').doc(s.id)));
             await batch.commit();
-            showToast("🗑️ Todas las sumitaciones borradas.");
+            showToast("🗑️ All submissions deleted.");
         }
 
 
@@ -1905,17 +2075,17 @@
             const q = (document.getElementById('userSearchInput').value || '').trim().toLowerCase();
             const found = usersData.filter(u => (u.username || '').toLowerCase().includes(q));
             if (!found.length) {
-                box.innerHTML = '<div class="empty-state">No se encontraron usuarios.</div>';
+                box.innerHTML = '<div class="empty-state">No players found.</div>';
                 return;
             }
             box.innerHTML = found.slice(0, 60).map(u => `
                 <div class="profile-result" role="button" tabindex="0" onclick="openUserProfile('${u.id}')">
                     <img src="${escapeHtml(u.avatarBase64 || DEFAULT_AVATAR)}" alt="Avatar">
                     <div style="min-width:0;flex:1;">
-                        <strong style="display:block;color:#fff;">${escapeHtml(u.username || 'Jugador')}</strong>
-                        <small style="color:var(--text-secondary);">${Array.isArray(u.passedLevels) ? u.passedLevels.length : 0} niveles aprobados</small>
+                        <strong style="display:block;color:#fff;">${escapeHtml(u.username || 'Player')}</strong>
+                        <small style="color:var(--text-secondary);">${Array.isArray(u.passedLevels) ? u.passedLevels.length : 0} approved levels</small>
                     </div>
-                    <span style="color:var(--accent-cyan);">Ver perfil →</span>
+                    <span style="color:var(--accent-cyan);">View profile →</span>
                 </div>`).join('');
         }
 
@@ -1929,31 +2099,40 @@
             if (!profile) {
                 try {
                     const snap = await db.collection('users').doc(uid).get();
-                    if (!snap.exists) { showToast('No se encontró ese usuario.', 'warning'); return; }
+                    if (!snap.exists) { showToast('Player not found.', 'warning'); return; }
                     profile = {id: snap.id, ...snap.data()};
-                } catch (err) { showToast('No se pudo cargar el perfil.', 'error'); return; }
+                } catch (err) { showToast("Could not load profile.", 'error'); return; }
             }
             const passed = Array.isArray(profile.passedLevels) ? profile.passedLevels : [];
+            const pointsByTitle = {};
+            const totalCount = Math.max(levelsData.length, 1);
+            levelsData.forEach(lvl => {
+                const fallback = Math.pow(Math.max(1, totalCount - (Number(lvl.rank) || totalCount) + 1), 2) * 10;
+                pointsByTitle[String(lvl.title || '').trim().toLowerCase()] =
+                    (lvl.points !== undefined && lvl.points !== null) ? Math.max(0, Number(lvl.points) || 0) : fallback;
+            });
+            const totalPoints = passed.reduce((sum, title) => sum + (pointsByTitle[String(title).trim().toLowerCase()] ?? 25), 0);
             const isOwn = currentUser && currentUser.uid === uid;
             document.getElementById('publicProfileContent').innerHTML = `
                 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
                     <img class="avatar-preview" src="${escapeHtml(profile.avatarBase64 || DEFAULT_AVATAR)}" alt="Avatar">
-                    <div><h2 class="modal-title">${escapeHtml(profile.username || 'Jugador')}</h2>
-                    <p style="color:var(--text-secondary);font-size:.85rem;">${isOwn ? 'Este es tu perfil' : 'Perfil de jugador'}</p></div>
+                    <div><h2 class="modal-title">${escapeHtml(profile.username || 'Player')}</h2>
+                    <p style="color:var(--text-secondary);font-size:.85rem;">${isOwn ? 'This is your profile' : 'Player Profile'}</p></div>
                 </div>
                 <div class="modal-section-box">
-                    <div class="modal-section-label">Acerca de mí</div>
-                    <p style="color:#e2e8f0;white-space:pre-wrap;">${escapeHtml(profile.bio || 'Este jugador aún no ha escrito una descripción.')}</p>
+                    <div class="modal-section-label">About Me</div>
+                    <p style="color:#e2e8f0;white-space:pre-wrap;">${escapeHtml(profile.bio || "This player has not written a bio yet.")}</p>
                 </div>
                 <div class="modal-section-box">
-                    <div class="modal-section-label">Estadísticas</div>
-                    <div class="profile-stat"><span>Niveles aprobados</span><strong>${passed.length}</strong></div>
+                    <div class="modal-section-label">Statistics</div>
+                    <div class="profile-stat"><span>Approved levels</span><strong>${passed.length}</strong></div>
+                    <div class="profile-stat"><span>Total points</span><strong>${totalPoints.toLocaleString()} pts</strong></div>
                 </div>
                 <div class="modal-section-box">
-                    <div class="modal-section-label">Niveles completados</div>
-                    ${passed.length ? passed.map(n => `<div class="victor-item"><span class="victor-name">${escapeHtml(n)}</span><span class="victor-badge">Aprobado</span></div>`).join('') : '<p style="color:var(--text-secondary);">Todavía no hay niveles aprobados.</p>'}
+                    <div class="modal-section-label">Completed Levels</div>
+                    ${passed.length ? passed.map(n => `<div class="completion-item"><span class="completion-name">${escapeHtml(n)}</span><span class="completion-badge">Approved</span></div>`).join('') : '<p style="color:var(--text-secondary);">No approved levels yet.</p>'}
                 </div>
-                ${isOwn ? '<button class="btn btn-cyan" onclick=\'closeModal("publicProfileModal");openEditProfileModal()\'>Editar mi perfil</button>' : ''}
+                ${isOwn ? '<button class="btn btn-cyan" onclick=\'closeModal("publicProfileModal");openEditProfileModal()\'>Edit My Profile</button>' : ''}
             `;
             openModal('publicProfileModal');
         }
