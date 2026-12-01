@@ -263,6 +263,7 @@
             border: 1px solid var(--border-subtle);
             backdrop-filter: blur(16px);
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), 
                         border-color 0.28s ease, 
                         box-shadow 0.28s ease,
@@ -373,6 +374,15 @@
             letter-spacing: 1px;
             padding: 4px 10px;
             border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .click-hint {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            opacity: 0.75;
+            font-weight: 600;
+            letter-spacing: 0.4px;
             flex-shrink: 0;
         }
 
@@ -500,6 +510,208 @@
             display: none;
         }
 
+        /* Modal UI */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 5, 10, 0.84);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: linear-gradient(165deg, rgba(20, 25, 44, 0.98) 0%, rgba(10, 12, 22, 0.99) 100%);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.15);
+            transform: scale(0.94) translateY(12px);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .modal-backdrop.open .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(6, 7, 13, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            font-size: 1.3rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--accent-pink);
+            border-color: var(--accent-pink);
+            transform: rotate(90deg);
+        }
+
+        .modal-image-container {
+            width: 100%;
+            background: #05060b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .modal-full-img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .modal-body {
+            padding: 24px 28px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .modal-header-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-rank {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .modal-creator-sub {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .modal-creator-sub strong {
+            color: #e2e8f0;
+        }
+
+        .modal-section-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .modal-section-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-verifier-box {
+            border-color: rgba(255, 183, 0, 0.28);
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+        }
+
+        .modal-verifier-box .modal-section-label {
+            color: var(--accent-gold);
+        }
+
+        .modal-verifier-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .modal-victors-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .victor-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(6, 7, 13, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .victor-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: rgba(0, 240, 255, 0.14);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .victor-name {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .victor-empty {
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
         @media (max-width: 700px) {
             .level-card {
                 flex-direction: column;
@@ -522,6 +734,12 @@
             .filter-buttons {
                 justify-content: center;
             }
+            .modal-body {
+                padding: 20px;
+            }
+            .modal-title {
+                font-size: 1.35rem;
+            }
         }
     </style>
 </head>
@@ -542,7 +760,7 @@
     <div class="controls-wrapper">
         <div class="stats-pill">
             <span>NIVELES</span>
-            <strong id="visible-count">19</strong>
+            <strong id="visible-count">20</strong>
         </div>
 
         <div class="search-box">
@@ -550,7 +768,7 @@
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="searchInput" placeholder="Buscar nivel, creador o verificador...">
+            <input type="text" id="searchInput" placeholder="Buscar nivel, creador, verificador o victor...">
         </div>
 
         <div class="filter-buttons">
@@ -563,7 +781,7 @@
     <div class="list-container" id="demonList">
 
         <!-- #1 DECODE -->
-        <div class="level-card rank-1" data-rank="1">
+        <div class="level-card rank-1" data-rank="1" data-title="DeCode" data-creator-label="Subido por" data-creator="Rek3dge" data-verifier="OhioOXN" data-victors="Ninguno" data-img="https://i.postimg.cc/52XhJRYx/decode-verified.jpg">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/52XhJRYx/decode-verified.jpg" alt="DeCode">
                 <div class="thumb-overlay"></div>
@@ -591,7 +809,7 @@
         </div>
 
         <!-- #2 DEATH MOON -->
-        <div class="level-card rank-2" data-rank="2">
+        <div class="level-card rank-2" data-rank="2" data-title="Death Moon" data-creator-label="Subido por" data-creator="Caustic" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/85JJ6rQj/death-moon-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/85JJ6rQj/death-moon-verified.png" alt="Death Moon">
                 <div class="thumb-overlay"></div>
@@ -619,7 +837,7 @@
         </div>
 
         <!-- #3 HYPERNOVA -->
-        <div class="level-card rank-3" data-rank="3">
+        <div class="level-card rank-3" data-rank="3" data-title="Hypernova" data-creator-label="Creado por" data-creator="akitsumaki" data-verifier="OhioOXN" data-victors="Ninguno" data-img="https://i.postimg.cc/GpYndRfp/hypernova-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/GpYndRfp/hypernova-verified.png" alt="Hypernova">
                 <div class="thumb-overlay"></div>
@@ -647,7 +865,7 @@
         </div>
 
         <!-- #4 PLAYER CHALLENGE XD -->
-        <div class="level-card rank-top10" data-rank="4">
+        <div class="level-card rank-top10" data-rank="4" data-title="Player Challenge XD" data-creator-label="Publicado por" data-creator="HarshHere" data-verifier="OhioOXN" data-victors="Ninguno" data-img="https://i.postimg.cc/wT67xjS4/player-challenge-xd-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/wT67xjS4/player-challenge-xd-verified.png" alt="Player Challenge XD">
                 <div class="thumb-overlay"></div>
@@ -659,6 +877,7 @@
                         <span class="rank-number">#4</span>
                         <h2 class="level-title">Player Challenge XD</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -674,7 +893,7 @@
         </div>
 
         <!-- #5 SPEED OF LIGHT -->
-        <div class="level-card rank-top10" data-rank="5">
+        <div class="level-card rank-top10" data-rank="5" data-title="Speed of Light" data-creator-label="Publicado por" data-creator="TheRealSalad" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/zBFZ61tL/speed-of-light-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/zBFZ61tL/speed-of-light-verified.png" alt="Speed of Light">
                 <div class="thumb-overlay"></div>
@@ -686,6 +905,7 @@
                         <span class="rank-number">#5</span>
                         <h2 class="level-title">Speed of Light</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -701,7 +921,7 @@
         </div>
 
         <!-- #6 ULTRA PARACOSM -->
-        <div class="level-card rank-top10" data-rank="6">
+        <div class="level-card rank-top10" data-rank="6" data-title="Ultra Paracosm" data-creator-label="Publicado por" data-creator="iIiRulasiIi" data-verifier="OhioOXN" data-victors="First Victor: AwaKristal" data-img="https://i.postimg.cc/NjBncXCb/ultra-paracosm-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/NjBncXCb/ultra-paracosm-verified.png" alt="Ultra Paracosm">
                 <div class="thumb-overlay"></div>
@@ -713,6 +933,7 @@
                         <span class="rank-number">#6</span>
                         <h2 class="level-title">Ultra Paracosm</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -728,7 +949,7 @@
         </div>
 
         <!-- #7 SHIP -->
-        <div class="level-card rank-top10" data-rank="7">
+        <div class="level-card rank-top10" data-rank="7" data-title="Ship" data-creator-label="Publicado por" data-creator="SerpTop" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/JhsmjzQp/ship-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/JhsmjzQp/ship-verified.png" alt="Ship">
                 <div class="thumb-overlay"></div>
@@ -740,6 +961,7 @@
                         <span class="rank-number">#7</span>
                         <h2 class="level-title">Ship</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -755,7 +977,7 @@
         </div>
 
         <!-- #8 DEADLOCKED -->
-        <div class="level-card rank-top10" data-rank="8">
+        <div class="level-card rank-top10" data-rank="8" data-title="Deadlocked" data-creator-label="Publicado por" data-creator="RobTop" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/VN2wgPG0/deadlocked-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/VN2wgPG0/deadlocked-verified.png" alt="Deadlocked">
                 <div class="thumb-overlay"></div>
@@ -767,6 +989,7 @@
                         <span class="rank-number">#8</span>
                         <h2 class="level-title">Deadlocked</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -782,7 +1005,7 @@
         </div>
 
         <!-- #9 XSTEP ADVANCE -->
-        <div class="level-card rank-top10" data-rank="9">
+        <div class="level-card rank-top10" data-rank="9" data-title="xStep Advance" data-creator-label="Subido por" data-creator="T3ku" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/sDZVV12L/xstep-advance-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/sDZVV12L/xstep-advance-verified.png" alt="xStep Advance">
                 <div class="thumb-overlay"></div>
@@ -794,6 +1017,7 @@
                         <span class="rank-number">#9</span>
                         <h2 class="level-title">xStep Advance</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -809,7 +1033,7 @@
         </div>
 
         <!-- #10 SPEED RACER -->
-        <div class="level-card rank-top10" data-rank="10">
+        <div class="level-card rank-top10" data-rank="10" data-title="Speed Racer" data-creator-label="Publicado por" data-creator="ZenthicAlpha" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/Yqc1VdyH/speed-racer-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/Yqc1VdyH/speed-racer-verified.png" alt="Speed Racer">
                 <div class="thumb-overlay"></div>
@@ -821,6 +1045,7 @@
                         <span class="rank-number">#10</span>
                         <h2 class="level-title">Speed Racer</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -836,7 +1061,7 @@
         </div>
 
         <!-- #11 XSTEP V2 -->
-        <div class="level-card rank-standard" data-rank="11">
+        <div class="level-card rank-standard" data-rank="11" data-title="Xstep v2" data-creator-label="Subido por" data-creator="IIINePtunEIII" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/DykJTQwR/Xstep-v2-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/DykJTQwR/Xstep-v2-verified.png" alt="Xstep v2">
                 <div class="thumb-overlay"></div>
@@ -848,6 +1073,7 @@
                         <span class="rank-number">#11</span>
                         <h2 class="level-title">Xstep v2</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -862,10 +1088,10 @@
             </div>
         </div>
 
-        <!-- #12 RUINS OF DESTINY -->
-        <div class="level-card rank-standard" data-rank="12">
+        <!-- #12 INFERIOREM MODUM -->
+        <div class="level-card rank-standard" data-rank="12" data-title="Inferiorem Modum" data-creator-label="Subido por" data-creator="iITechnoDashIi" data-verifier="OhioOXN" data-victors="Ninguno" data-img="https://i.postimg.cc/c4D6hS9N/inferiorem-modum.png">
             <div class="thumb-wrapper">
-                <img class="level-thumb" src="https://i.postimg.cc/Wp6cPhdS/ruins-of-destiny-verified.png" alt="Ruins of Destiny">
+                <img class="level-thumb" src="https://i.postimg.cc/c4D6hS9N/inferiorem-modum.png" alt="Inferiorem Modum">
                 <div class="thumb-overlay"></div>
                 <span class="rank-pill-overlay">#12</span>
             </div>
@@ -873,8 +1099,37 @@
                 <div class="card-top-row">
                     <div class="title-group">
                         <span class="rank-number">#12</span>
+                        <h2 class="level-title">Inferiorem Modum</h2>
+                    </div>
+                    <span class="click-hint">Ver info →</span>
+                </div>
+                <div class="details-grid">
+                    <div class="meta-chip">
+                        <span class="meta-label">Subido por</span>
+                        <span class="meta-value">iITechnoDashIi</span>
+                    </div>
+                    <div class="meta-chip">
+                        <span class="meta-label">Verificado por</span>
+                        <span class="meta-value">OhioOXN</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- #13 RUINS OF DESTINY -->
+        <div class="level-card rank-standard" data-rank="13" data-title="Ruins of Destiny" data-creator-label="Publicado por" data-creator="Blogde" data-verifier="OhioOXN" data-victors="First Victor: AwaKristal" data-img="https://i.postimg.cc/Wp6cPhdS/ruins-of-destiny-verified.png">
+            <div class="thumb-wrapper">
+                <img class="level-thumb" src="https://i.postimg.cc/Wp6cPhdS/ruins-of-destiny-verified.png" alt="Ruins of Destiny">
+                <div class="thumb-overlay"></div>
+                <span class="rank-pill-overlay">#13</span>
+            </div>
+            <div class="level-info">
+                <div class="card-top-row">
+                    <div class="title-group">
+                        <span class="rank-number">#13</span>
                         <h2 class="level-title">Ruins of Destiny</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -889,19 +1144,20 @@
             </div>
         </div>
 
-        <!-- #13 DEMON JUMPER -->
-        <div class="level-card rank-standard" data-rank="13">
+        <!-- #14 DEMON JUMPER -->
+        <div class="level-card rank-standard" data-rank="14" data-title="Demon Jumper" data-creator-label="Publicado por" data-creator="Playererer" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/zXqQnNJY/demon-jumper-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/zXqQnNJY/demon-jumper-verified.png" alt="Demon Jumper">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#13</span>
+                <span class="rank-pill-overlay">#14</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#13</span>
+                        <span class="rank-number">#14</span>
                         <h2 class="level-title">Demon Jumper</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -916,19 +1172,20 @@
             </div>
         </div>
 
-        <!-- #14 SHIVER -->
-        <div class="level-card rank-standard" data-rank="14">
+        <!-- #15 SHIVER -->
+        <div class="level-card rank-standard" data-rank="15" data-title="Shiver" data-creator-label="Publicado por" data-creator="SpKale" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/7ZWGL05Z/shiver-verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/7ZWGL05Z/shiver-verified.png" alt="Shiver">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#14</span>
+                <span class="rank-pill-overlay">#15</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#14</span>
+                        <span class="rank-number">#15</span>
                         <h2 class="level-title">Shiver</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -943,19 +1200,20 @@
             </div>
         </div>
 
-        <!-- #15 PLATINUM ADVENTURE -->
-        <div class="level-card rank-standard" data-rank="15">
+        <!-- #16 PLATINUM ADVENTURE -->
+        <div class="level-card rank-standard" data-rank="16" data-title="Platinum adventure" data-creator-label="Publicado por" data-creator="Jerry4" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/h4HFDwGY/plat-adventure.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/h4HFDwGY/plat-adventure.png" alt="Platinum adventure">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#15</span>
+                <span class="rank-pill-overlay">#16</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#15</span>
+                        <span class="rank-number">#16</span>
                         <h2 class="level-title">Platinum adventure</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -970,19 +1228,20 @@
             </div>
         </div>
 
-        <!-- #16 ELABORATION -->
-        <div class="level-card rank-standard" data-rank="16">
+        <!-- #17 ELABORATION -->
+        <div class="level-card rank-standard" data-rank="17" data-title="Elaboration" data-creator-label="Publicado por" data-creator="Split72" data-verifier="AwaKristal" data-victors="Ninguno" data-img="https://i.postimg.cc/d0NwBr3s/Elaboration-Verified.jpg">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/d0NwBr3s/Elaboration-Verified.jpg" alt="Elaboration">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#16</span>
+                <span class="rank-pill-overlay">#17</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#16</span>
+                        <span class="rank-number">#17</span>
                         <h2 class="level-title">Elaboration</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -997,19 +1256,20 @@
             </div>
         </div>
 
-        <!-- #17 MACHINA DELUXXE -->
-        <div class="level-card rank-standard" data-rank="17">
+        <!-- #18 MACHINA DELUXXE -->
+        <div class="level-card rank-standard" data-rank="18" data-title="MachinA DeluXXe" data-creator-label="Publicado por" data-creator="sink" data-verifier="OhioOXN" data-victors="First Victor: AwaKristal" data-img="https://i.postimg.cc/XNwvpyfF/machina-deluxxe.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/XNwvpyfF/machina-deluxxe.png" alt="MachinA DeluXXe">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#17</span>
+                <span class="rank-pill-overlay">#18</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#17</span>
+                        <span class="rank-number">#18</span>
                         <h2 class="level-title">MachinA DeluXXe</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -1024,19 +1284,20 @@
             </div>
         </div>
 
-        <!-- #18 THE LIGHTNING ROAD -->
-        <div class="level-card rank-standard" data-rank="18">
+        <!-- #19 THE LIGHTNING ROAD -->
+        <div class="level-card rank-standard" data-rank="19" data-title="THE LIGHTNING ROAD" data-creator-label="Publicado por" data-creator="Timeless Real" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/26tQvw5m/The-Lightning-Road-Verified.png">
             <div class="thumb-wrapper">
-                <img class="level-thumb" src="https://i.postimg.cc/26tQvw5m/The-Lightning-Road-Verified.png" alt="The Lightning Road">
+                <img class="level-thumb" src="https://i.postimg.cc/26tQvw5m/The-Lightning-Road-Verified.png" alt="THE LIGHTNING ROAD">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#18</span>
+                <span class="rank-pill-overlay">#19</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#18</span>
-                        <h2 class="level-title">The Lightning Road</h2>
+                        <span class="rank-number">#19</span>
+                        <h2 class="level-title">THE LIGHTNING ROAD</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -1051,19 +1312,20 @@
             </div>
         </div>
 
-        <!-- #19 THE NIGHTMARE -->
-        <div class="level-card rank-standard" data-rank="19">
+        <!-- #20 THE NIGHTMARE -->
+        <div class="level-card rank-standard" data-rank="20" data-title="The Nightmare" data-creator-label="Publicado por" data-creator="Jax" data-verifier="AwaKristal" data-victors="First Victor: OhioOXN" data-img="https://i.postimg.cc/j51HNXjt/The-Nightmare-Verified.png">
             <div class="thumb-wrapper">
                 <img class="level-thumb" src="https://i.postimg.cc/j51HNXjt/The-Nightmare-Verified.png" alt="The Nightmare">
                 <div class="thumb-overlay"></div>
-                <span class="rank-pill-overlay">#19</span>
+                <span class="rank-pill-overlay">#20</span>
             </div>
             <div class="level-info">
                 <div class="card-top-row">
                     <div class="title-group">
-                        <span class="rank-number">#19</span>
+                        <span class="rank-number">#20</span>
                         <h2 class="level-title">The Nightmare</h2>
                     </div>
+                    <span class="click-hint">Ver info →</span>
                 </div>
                 <div class="details-grid">
                     <div class="meta-chip">
@@ -1084,12 +1346,59 @@
 
     </div>
 
+    <!-- Modal Detalle del Nivel -->
+    <div class="modal-backdrop" id="levelModal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" id="modalCloseBtn" title="Cerrar">&times;</button>
+            
+            <!-- Imagen completa arriba -->
+            <div class="modal-image-container">
+                <img class="modal-full-img" id="modalImg" src="" alt="">
+            </div>
+
+            <div class="modal-body">
+                <!-- Título y creador -->
+                <div class="modal-header-info">
+                    <div>
+                        <div class="modal-title-wrap">
+                            <span class="modal-rank" id="modalRank">#1</span>
+                            <h2 class="modal-title" id="modalTitle">DeCode</h2>
+                        </div>
+                        <p class="modal-creator-sub" id="modalCreatorLine">Subido por <strong>Rek3dge</strong></p>
+                    </div>
+                </div>
+
+                <!-- Verifier -->
+                <div class="modal-section-box modal-verifier-box">
+                    <div class="modal-section-label">★ Verifier</div>
+                    <div class="modal-verifier-name" id="modalVerifier">OhioOXN</div>
+                </div>
+
+                <!-- Victors -->
+                <div class="modal-section-box">
+                    <div class="modal-section-label">🏆 Victors</div>
+                    <div class="modal-victors-list" id="modalVictors"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const searchInput = document.getElementById('searchInput');
         const filterButtons = document.querySelectorAll('.filter-btn');
         const cards = document.querySelectorAll('.level-card');
         const visibleCount = document.getElementById('visible-count');
         const noResults = document.getElementById('noResults');
+
+        // Modal elements
+        const levelModal = document.getElementById('levelModal');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalImg = document.getElementById('modalImg');
+        const modalRank = document.getElementById('modalRank');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalCreatorLine = document.getElementById('modalCreatorLine');
+        const modalVerifier = document.getElementById('modalVerifier');
+        const modalVictors = document.getElementById('modalVictors');
 
         let currentFilter = 'all';
 
@@ -1099,7 +1408,7 @@
 
             cards.forEach(card => {
                 const rank = parseInt(card.dataset.rank, 10);
-                const text = card.textContent.toLowerCase();
+                const text = (card.textContent + ' ' + (card.dataset.victors || '')).toLowerCase();
 
                 const matchesFilter =
                     currentFilter === 'all' ||
@@ -1119,6 +1428,78 @@
             visibleCount.textContent = count;
             noResults.style.display = count === 0 ? 'block' : 'none';
         }
+
+        function openLevelModal(card) {
+            const rank = card.dataset.rank;
+            const title = card.dataset.title;
+            const creatorLabel = card.dataset.creatorLabel;
+            const creator = card.dataset.creator;
+            const verifier = card.dataset.verifier;
+            const victorsRaw = card.dataset.victors || 'Ninguno';
+            const imgSrc = card.dataset.img;
+
+            modalImg.src = imgSrc;
+            modalImg.alt = title;
+            modalRank.textContent = `#${rank}`;
+            modalTitle.textContent = title;
+            modalCreatorLine.innerHTML = `${creatorLabel} <strong>${creator}</strong>`;
+            modalVerifier.textContent = verifier;
+
+            modalVictors.innerHTML = '';
+
+            if (victorsRaw.trim().toLowerCase() === 'ninguno') {
+                const emptyEl = document.createElement('div');
+                emptyEl.className = 'victor-empty';
+                emptyEl.textContent = 'Ninguno';
+                modalVictors.appendChild(emptyEl);
+            } else {
+                const entries = victorsRaw.split(',').map(v => v.trim()).filter(Boolean);
+                entries.forEach(entry => {
+                    const item = document.createElement('div');
+                    item.className = 'victor-item';
+
+                    if (entry.includes(':')) {
+                        const [badgeText, playerName] = entry.split(':');
+                        item.innerHTML = `
+                            <span class="victor-name">${playerName.trim()}</span>
+                            <span class="victor-badge">${badgeText.trim()}</span>
+                        `;
+                    } else {
+                        item.innerHTML = `<span class="victor-name">${entry}</span>`;
+                    }
+
+                    modalVictors.appendChild(item);
+                });
+            }
+
+            levelModal.classList.add('open');
+            levelModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLevelModal() {
+            levelModal.classList.remove('open');
+            levelModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => openLevelModal(card));
+        });
+
+        modalCloseBtn.addEventListener('click', closeLevelModal);
+
+        levelModal.addEventListener('click', (e) => {
+            if (e.target === levelModal) {
+                closeLevelModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && levelModal.classList.contains('open')) {
+                closeLevelModal();
+            }
+        });
 
         searchInput.addEventListener('input', updateList);
 
