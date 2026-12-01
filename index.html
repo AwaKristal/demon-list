@@ -393,13 +393,31 @@
         .submission-img { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; background: #05060b; }
 
         .toast {
-            position: fixed; bottom: 24px; right: 24px;
-            background: rgba(15, 20, 36, 0.96); border: 1px solid var(--accent-cyan);
-            color: #ffffff; padding: 12px 18px; border-radius: 12px;
-            font-size: 0.88rem; font-weight: 600; z-index: 2000;
-            opacity: 0; transform: translateY(15px); pointer-events: none; transition: all 0.25s ease;
+            position: fixed; bottom: 24px; right: 24px; z-index: 3000;
+            display: flex; align-items: center; gap: 12px; width: min(390px, calc(100vw - 32px));
+            padding: 15px 17px; border-radius: 16px; color: #f8fafc;
+            background: linear-gradient(145deg, rgba(20,27,47,.98), rgba(8,12,24,.98));
+            border: 1px solid rgba(0,240,255,.35); box-shadow: 0 18px 55px rgba(0,0,0,.55), 0 0 24px rgba(0,240,255,.10);
+            font-size: .88rem; font-weight: 650; line-height: 1.45;
+            opacity: 0; transform: translate3d(0,18px,0) scale(.97);
+            pointer-events: none; transition: opacity .24s ease, transform .24s ease;
+            backdrop-filter: blur(18px);
         }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.show { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+        .toast::before {
+            content: "✓"; display: grid; place-items: center; flex: 0 0 30px; height: 30px;
+            border-radius: 10px; background: rgba(16,185,129,.16); color: #34d399; font-size: 1rem;
+        }
+        .toast.toast-error { border-color: rgba(255,92,147,.55); }
+        .toast.toast-error::before { content: "×"; background: rgba(255,0,85,.16); color: #ff5c93; }
+        .toast.toast-warning { border-color: rgba(255,183,0,.5); }
+        .toast.toast-warning::before { content: "!"; background: rgba(255,183,0,.16); color: #ffd15c; }
+        .toast.toast-info { border-color: rgba(139,92,246,.5); }
+        .toast.toast-info::before { content: "i"; background: rgba(139,92,246,.18); color: #c4b5fd; }
+        .profile-result { display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); cursor:pointer; }
+        .profile-result:hover { border-color:rgba(0,240,255,.4); background:rgba(0,240,255,.06); }
+        .profile-result img { width:42px; height:42px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-cyan); }
+        .profile-stat { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.07); }
 
         @media (max-width: 780px) {
             .leaderboards-grid { grid-template-columns: 1fr; }
@@ -454,6 +472,7 @@
     <div class="view-tabs">
         <button class="tab-btn active" id="viewListBtn" onclick="switchMainView('list')">📋 Demon List</button>
         <button class="tab-btn" id="viewLbBtn" onclick="switchMainView('leaderboards')">🏆 Leaderboards</button>
+        <button class="tab-btn" id="viewUsersBtn" onclick="switchMainView('users')">👥 Usuarios</button>
     </div>
 
     <!-- ==================== VISTA 1: DEMON LIST ==================== -->
@@ -482,6 +501,18 @@
         <div class="list-container" id="demonList">
             <div class="empty-state" id="listStatusMessage">Cargando niveles...</div>
         </div>
+    </div>
+
+    <!-- ==================== VISTA USUARIOS ==================== -->
+    <div id="usersView" style="display:none; width:100%; max-width:900px; flex-direction:column; gap:14px;">
+        <div class="controls-wrapper" style="max-width:none;">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="userSearchInput" type="text" placeholder="Buscar usuarios...">
+            </div>
+            <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
+        </div>
+        <div id="usersList" class="list-container" style="max-width:none;"></div>
     </div>
 
     <!-- ==================== VISTA 2: LEADERBOARDS ==================== -->
@@ -525,6 +556,29 @@
                 <div class="modal-section-box">
                     <div class="modal-section-label">🏆 Victors</div>
                     <div id="modalVictors"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERFIL PÚBLICO -->
+    <div class="modal-backdrop" id="publicProfileModal" aria-hidden="true">
+        <div class="modal-card" style="max-width:540px;">
+            <button class="modal-close" type="button" onclick="closeModal('publicProfileModal')">&times;</button>
+            <div class="modal-body" id="publicProfileContent"></div>
+        </div>
+    </div>
+
+    <!-- CONFIRMACIÓN / CLAVE PERSONALIZADA (sin diálogos nativos) -->
+    <div class="modal-backdrop" id="actionPromptModal" aria-hidden="true">
+        <div class="modal-card" style="max-width:430px;">
+            <div class="modal-body">
+                <h2 class="modal-title" id="actionPromptTitle">Confirmar acción</h2>
+                <p id="actionPromptMessage" style="color:var(--text-secondary);font-size:.9rem;"></p>
+                <input id="actionPromptInput" class="form-input" type="password" style="display:none;" autocomplete="off">
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button class="btn" type="button" onclick="resolveActionPrompt(null)">Cancelar</button>
+                    <button class="btn btn-cyan" type="button" onclick="resolveActionPrompt(true)" id="actionPromptAccept">Continuar</button>
                 </div>
             </div>
         </div>
@@ -619,7 +673,12 @@
 
                     <div class="form-group">
                         <label class="form-label">Nombre de Usuario</label>
-                        <input type="text" class="form-input" id="editProfileUsername" required placeholder="Tu usuario">
+                        <input type="text" class="form-input" id="editProfileUsername" required>
+                        <small id="usernameCooldownHint" style="color:var(--text-secondary);"></small>
+                    </div>
+                    <div class="form-group" id="usernamePasswordGroup">
+                        <label class="form-label">Contraseña actual (solo si cambias tu usuario)</label>
+                        <input type="password" class="form-input" id="usernameCurrentPassword" autocomplete="current-password">
                     </div>
 
                     <div class="form-group">
@@ -685,28 +744,23 @@
                     <div id="subNewLevelFields" style="display:none; flex-direction:column; gap:12px;">
                         <div class="form-group">
                             <label class="form-label">Nombre del Nivel Nuevo</label>
-                            <input type="text" class="form-input" id="subNewLevelName" placeholder="Ej: Bloodbath">
+                            <input type="text" class="form-input" id="subNewLevelName" placeholder="">
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">Creador / Publicador</label>
-                                <input type="text" class="form-input" id="subNewLevelCreator" placeholder="Ej: Riot">
+                                <input type="text" class="form-input" id="subNewLevelCreator" placeholder="">
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Top sugerido</label>
-                                <input type="number" class="form-input" id="subSuggestedRank" min="1" placeholder="Ej: 1">
+                                <input type="number" class="form-input" id="subSuggestedRank" min="1" placeholder="">
                             </div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label">Link de video o prueba (opcional)</label>
-                        <input type="text" class="form-input" id="subNotes" placeholder="Link de YouTube / Discord / etc.">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Captura de pantalla (Máx. 1 MB — obligatoria en nivel nuevo)</label>
-                        <input type="file" class="form-input" id="subImageFile" accept="image/*">
+                        <label class="form-label">Imagen de prueba (Máx. 1 MB — obligatoria)</label>
+                        <input type="file" class="form-input" id="subImageFile" accept="image/*" required>
                     </div>
 
                     <button type="submit" class="btn btn-green" style="justify-content:center; padding:12px;">Enviar Sumitación</button>
@@ -736,11 +790,11 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Posición (Top #)</label>
-                            <input type="number" class="form-input" id="addRank" min="1" required placeholder="1">
+                            <input type="number" class="form-input" id="addRank" min="1" required placeholder="">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Nombre del Nivel</label>
-                            <input type="text" class="form-input" id="addTitle" required placeholder="DeCode">
+                            <input type="text" class="form-input" id="addTitle" required placeholder="">
                         </div>
                     </div>
 
@@ -755,24 +809,24 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Quién publicó el nivel</label>
-                            <input type="text" class="form-input" id="addCreator" required placeholder="Rek3dge">
+                            <input type="text" class="form-input" id="addCreator" required placeholder="">
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label class="form-label">Verifier</label>
-                            <input type="text" class="form-input" id="addVerifier" required placeholder="OhioOXN">
+                            <input type="text" class="form-input" id="addVerifier" required placeholder="">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Victors (separados por coma)</label>
-                            <input type="text" class="form-input" id="addVictors" placeholder="First Victor: Jugador1, Jugador2">
+                            <input type="text" class="form-input" id="addVictors" placeholder="">
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Link de Postimages</label>
-                        <input type="url" class="form-input" id="addImgUrl" required placeholder="https://i.postimg.cc/W1GyDD51/Espeakbrodal.jpg">
+                        <input type="url" class="form-input" id="addImgUrl" required placeholder="">
                     </div>
 
                     <button type="submit" class="btn btn-pink" style="justify-content:center; padding:12px;">Añadir Nivel</button>
@@ -874,11 +928,38 @@
         let pendingAvatarBase64 = null;
         let blockingUnverifiedLogin = false;
 
-        function showToast(msg) {
+        let toastTimer = null;
+        function showToast(msg, type) {
             const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3600);
+            const clean = String(msg || '').replace(/^[✅❌⚠️🗑️📧🔐📋🏆]+\\s*/, '');
+            const kind = type || (/❌|incorrect|denegado|error/i.test(msg) ? 'error' : /⚠️|debes|obligatorio|espera|supera/i.test(msg) ? 'warning' : /📧|📋|ℹ️/i.test(msg) ? 'info' : 'success');
+            toast.textContent = clean;
+            toast.className = 'toast toast-' + kind;
+            requestAnimationFrame(() => toast.classList.add('show'));
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+        }
+
+        let actionPromptResolver = null;
+        function askActionPrompt({title, message, input=false, placeholder='', accept='Continuar'}) {
+            document.getElementById('actionPromptTitle').textContent = title || 'Confirmar acción';
+            document.getElementById('actionPromptMessage').textContent = message || '';
+            const field = document.getElementById('actionPromptInput');
+            field.style.display = input ? 'block' : 'none';
+            field.value = '';
+            field.placeholder = placeholder;
+            field.type = input ? 'password' : 'text';
+            document.getElementById('actionPromptAccept').textContent = accept;
+            openModal('actionPromptModal');
+            if (input) setTimeout(() => field.focus(), 100);
+            return new Promise(resolve => { actionPromptResolver = resolve; });
+        }
+        function resolveActionPrompt(value) {
+            const field = document.getElementById('actionPromptInput');
+            const result = value === true && field.style.display !== 'none' ? field.value : value;
+            closeModal('actionPromptModal');
+            if (actionPromptResolver) actionPromptResolver(result);
+            actionPromptResolver = null;
         }
 
         function openModal(id) {
@@ -902,9 +983,12 @@
         function switchMainView(view) {
             document.getElementById('viewListBtn').classList.toggle('active', view === 'list');
             document.getElementById('viewLbBtn').classList.toggle('active', view === 'leaderboards');
+            document.getElementById('viewUsersBtn').classList.toggle('active', view === 'users');
             document.getElementById('demonListView').style.display = view === 'list' ? 'flex' : 'none';
             document.getElementById('leaderboardsView').style.display = view === 'leaderboards' ? 'flex' : 'none';
+            document.getElementById('usersView').style.display = view === 'users' ? 'flex' : 'none';
             if (view === 'leaderboards') renderLeaderboards();
+            if (view === 'users') renderUsersList();
         }
 
         // reCAPTCHA v2
@@ -1113,7 +1197,8 @@
                     <img src="${escapeHtml(avatarSrc)}" alt="Avatar">
                     <span>${escapeHtml(displayUser)}</span>
                 </div>
-                <button class="btn btn-cyan" onclick="openEditProfileModal()">Edit Profile</button>
+                <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
+                <button class="btn" onclick="openEditProfileModal()">Editar perfil</button>
                 <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Niveles Aprobados</button>
                 <button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>
             `;
@@ -1138,6 +1223,7 @@
             usersData = [];
             snap.forEach(doc => usersData.push({ id: doc.id, ...doc.data() }));
             renderLeaderboards();
+            if (document.getElementById('usersView').style.display === 'flex') renderUsersList();
         });
 
         // Edit Profile (foto máx 1 MB + usuario + descripción)
@@ -1148,6 +1234,12 @@
             document.getElementById('editAvatarPreview').src = (currentUserProfile && currentUserProfile.avatarBase64) || DEFAULT_AVATAR;
             document.getElementById('editProfileUsername').value = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || "";
             document.getElementById('editProfileBio').value = (currentUserProfile && currentUserProfile.bio) || "";
+            document.getElementById('usernameCurrentPassword').value = "";
+            const changedAt = currentUserProfile && currentUserProfile.usernameChangedAt;
+            const changedMs = changedAt && changedAt.toDate ? changedAt.toDate().getTime() : (changedAt ? new Date(changedAt).getTime() : 0);
+            const nextChange = changedMs ? changedMs + 14 * 24 * 60 * 60 * 1000 : 0;
+            const hint = document.getElementById('usernameCooldownHint');
+            hint.textContent = nextChange > Date.now() ? 'Podrás cambiar tu usuario de nuevo el ' + new Date(nextChange).toLocaleDateString() + '.' : 'Puedes cambiar tu usuario. Se requiere tu contraseña actual.';
             document.getElementById('credCurrentPassword').value = "";
             document.getElementById('credNewEmail').value = "";
             document.getElementById('credNewPassword').value = "";
@@ -1175,30 +1267,59 @@
             if (!currentUser) return;
 
             const newUsername = document.getElementById('editProfileUsername').value.trim();
+            const oldUsername = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || '';
             const newBio = document.getElementById('editProfileBio').value.trim();
-            if (!newUsername) return;
+            const usernameChanged = newUsername.toLowerCase() !== oldUsername.toLowerCase();
+            if (!newUsername) { showToast('Escribe un nombre de usuario.', 'warning'); return; }
 
-            const updatePayload = {
-                username: newUsername,
-                bio: newBio
-            };
-            if (pendingAvatarBase64 !== null) {
-                updatePayload.avatarBase64 = pendingAvatarBase64;
-            }
+            const updatePayload = { bio: newBio };
+            if (pendingAvatarBase64 !== null) updatePayload.avatarBase64 = pendingAvatarBase64;
 
             try {
-                await currentUser.updateProfile({ displayName: newUsername });
+                if (usernameChanged) {
+                    const changedAt = currentUserProfile && currentUserProfile.usernameChangedAt;
+                    const changedMs = changedAt && changedAt.toDate ? changedAt.toDate().getTime() : (changedAt ? new Date(changedAt).getTime() : 0);
+                    const cooldownMs = 14 * 24 * 60 * 60 * 1000;
+                    const remaining = changedMs + cooldownMs - Date.now();
+                    if (changedMs && remaining > 0) {
+                        const days = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+                        showToast('Aún no puedes cambiar tu usuario. Faltan ' + days + ' día(s).', 'warning');
+                        return;
+                    }
+                    const password = document.getElementById('usernameCurrentPassword').value;
+                    if (!password) { showToast('Introduce tu contraseña actual para cambiar el usuario.', 'warning'); return; }
+                    const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, password);
+                    await currentUser.reauthenticateWithCredential(credential);
+                    updatePayload.username = newUsername;
+                    updatePayload.usernameChangedAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await currentUser.updateProfile({ displayName: newUsername });
+                }
+
                 await db.collection('users').doc(currentUser.uid).set(updatePayload, { merge: true });
                 currentUserProfile = { ...(currentUserProfile || {}), ...updatePayload };
+                if (usernameChanged) currentUserProfile.username = newUsername;
                 pendingAvatarBase64 = null;
-                showToast("✅ Perfil actualizado.");
+                showToast('Perfil actualizado.');
                 closeModal('editProfileModal');
-                // Refrescar chip en nav
-                auth.onAuthStateChanged.call(auth, currentUser);
-                location.reload();
+                await refreshCurrentUserNav();
             } catch (err) {
-                showToast("❌ " + err.message);
+                showToast('No se pudo actualizar el perfil: ' + err.message, 'error');
             }
+        }
+
+        async function refreshCurrentUserNav() {
+            if (!currentUser) return;
+            const snap = await db.collection('users').doc(currentUser.uid).get();
+            if (snap.exists) currentUserProfile = snap.data();
+            const name = currentUserProfile.username || currentUser.displayName || 'Jugador';
+            const avatar = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
+            const nav = document.getElementById('navActions');
+            const adminButton = isUserAdmin() ? '<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>' : '';
+            nav.innerHTML = `<div class="user-chip"><img src="${escapeHtml(avatar)}" alt="Avatar"><span>${escapeHtml(name)}</span></div>
+                <button class="btn btn-cyan" onclick="openOwnProfile()">Mi perfil</button>
+                <button class="btn" onclick="openEditProfileModal()">Editar perfil</button>
+                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Niveles Aprobados</button>
+                <button class="btn btn-green" onclick="openSubmissionModal()">+ Enviar Record</button>${adminButton}`;
         }
 
         async function handleUpdateCredentials(e) {
@@ -1267,10 +1388,13 @@
             let savedKey = profile.secretPassword || "";
 
             if (!savedKey) {
-                const created = prompt(
-                    "🔐 Configura tu clave secreta de Admin.\nEsta clave se guardará en tu documento de usuario en Firebase (users/" +
-                    currentUser.uid + ")."
-                );
+                const created = await askActionPrompt({
+                    title: 'Configurar clave de administrador',
+                    message: 'Crea una clave secreta para proteger las acciones del panel de administrador.',
+                    input: true,
+                    placeholder: 'Clave secreta',
+                    accept: 'Guardar clave'
+                });
                 if (!created || !created.trim()) {
                     showToast("⚠️ Acción cancelada: necesitas crear tu clave secreta.");
                     return false;
@@ -1282,9 +1406,13 @@
                 return true;
             }
 
-            const entered = prompt(
-                "🔐 Ingresa tu clave secreta de Admin (guardada en tu documento de usuario de Firebase):"
-            );
+            const entered = await askActionPrompt({
+                title: 'Verificación de administrador',
+                message: 'Introduce tu clave secreta para continuar.',
+                input: true,
+                placeholder: 'Clave secreta',
+                accept: 'Verificar'
+            });
             if (entered === savedKey) {
                 return true;
             }
@@ -1566,7 +1694,7 @@
 
         async function deleteLevel(id, title) {
             if (!(await verifyAdminSecretKey())) return;
-            if (!confirm(`¿Eliminar "${title}"?`)) return;
+            if (await askActionPrompt({title:'Eliminar nivel', message:`¿Seguro que quieres eliminar "${title}"?`, accept:'Eliminar'}) !== true) return;
             await db.collection('levels').doc(id).delete();
             showToast("🗑️ Nivel eliminado.");
         }
@@ -1584,6 +1712,7 @@
             document.getElementById('subPlayerName').value =
                 (currentUserProfile && currentUserProfile.username) || currentUser.displayName || '';
             populateExistingLevelsDropdown();
+            toggleSubmissionFields();
             openModal('submitRecordModal');
         }
 
@@ -1614,7 +1743,6 @@
 
             const type = document.getElementById('subType').value;
             const playerName = document.getElementById('subPlayerName').value.trim();
-            const notes = document.getElementById('subNotes').value.trim();
             const file = document.getElementById('subImageFile').files[0];
 
             let imageBase64 = "";
@@ -1624,8 +1752,8 @@
                     return;
                 }
                 imageBase64 = await fileToBase64(file);
-            } else if (type === 'new_level') {
-                showToast("⚠️ Adjunta una captura (máx. 1 MB) para un nivel nuevo.");
+            } else {
+                showToast("Adjunta una imagen de prueba para demostrar que completaste el nivel.", 'warning');
                 return;
             }
 
@@ -1636,7 +1764,6 @@
                 playerName,
                 senderUsername,
                 senderUid: currentUser.uid,
-                notes,
                 imageBase64,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             };
@@ -1651,7 +1778,7 @@
                 const newName = document.getElementById('subNewLevelName').value.trim();
                 const newCreator = document.getElementById('subNewLevelCreator').value.trim();
                 const suggestedRank = document.getElementById('subSuggestedRank').value;
-                if (!newName || !newCreator) return;
+                if (!newName || !newCreator) { showToast('Completa el nombre del nivel y su creador/publicador.', 'warning'); return; }
                 payload.newLevelName = newName;
                 payload.newLevelCreator = newCreator;
                 payload.suggestedRank = suggestedRank ? parseInt(suggestedRank, 10) : levelsData.length + 1;
@@ -1706,7 +1833,6 @@
                             <span style="font-size:0.8rem; color:var(--accent-cyan); font-weight:700;">Mandado por: @${escapeHtml(whoSent)}</span>
                         </div>
                         ${details}
-                        ${sub.notes ? `<div style="font-size:0.84rem; color:#cbd5e1;"><strong>Notas:</strong> ${escapeHtml(sub.notes)}</div>` : ''}
                         ${sub.imageBase64 ? `<img src="${sub.imageBase64}" class="submission-img" alt="Captura">` : ''}
                         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
                             ${actionBtn}
@@ -1762,11 +1888,74 @@
         async function deleteAllSubmissions() {
             if (!(await verifyAdminSecretKey())) return;
             if (!submissionsData.length) return;
-            if (!confirm(`¿Borrar todas las ${submissionsData.length} sumitaciones?`)) return;
+            if (await askActionPrompt({title:'Borrar sumitaciones', message:`¿Seguro que quieres borrar todas las ${submissionsData.length} sumitaciones?`, accept:'Borrar todas'}) !== true) return;
             const batch = db.batch();
             submissionsData.forEach(s => batch.delete(db.collection('submissions').doc(s.id)));
             await batch.commit();
             showToast("🗑️ Todas las sumitaciones borradas.");
+        }
+
+
+        // Directorio público de jugadores y perfil propio.
+        document.getElementById('userSearchInput').addEventListener('input', renderUsersList);
+
+        function renderUsersList() {
+            const box = document.getElementById('usersList');
+            if (!box) return;
+            const q = (document.getElementById('userSearchInput').value || '').trim().toLowerCase();
+            const found = usersData.filter(u => (u.username || '').toLowerCase().includes(q));
+            if (!found.length) {
+                box.innerHTML = '<div class="empty-state">No se encontraron usuarios.</div>';
+                return;
+            }
+            box.innerHTML = found.slice(0, 60).map(u => `
+                <div class="profile-result" role="button" tabindex="0" onclick="openUserProfile('${u.id}')">
+                    <img src="${escapeHtml(u.avatarBase64 || DEFAULT_AVATAR)}" alt="Avatar">
+                    <div style="min-width:0;flex:1;">
+                        <strong style="display:block;color:#fff;">${escapeHtml(u.username || 'Jugador')}</strong>
+                        <small style="color:var(--text-secondary);">${Array.isArray(u.passedLevels) ? u.passedLevels.length : 0} niveles aprobados</small>
+                    </div>
+                    <span style="color:var(--accent-cyan);">Ver perfil →</span>
+                </div>`).join('');
+        }
+
+        function openOwnProfile() {
+            if (!currentUser) { openAuthModal('login'); return; }
+            openUserProfile(currentUser.uid);
+        }
+
+        async function openUserProfile(uid) {
+            let profile = usersData.find(u => u.id === uid);
+            if (!profile) {
+                try {
+                    const snap = await db.collection('users').doc(uid).get();
+                    if (!snap.exists) { showToast('No se encontró ese usuario.', 'warning'); return; }
+                    profile = {id: snap.id, ...snap.data()};
+                } catch (err) { showToast('No se pudo cargar el perfil.', 'error'); return; }
+            }
+            const passed = Array.isArray(profile.passedLevels) ? profile.passedLevels : [];
+            const isOwn = currentUser && currentUser.uid === uid;
+            document.getElementById('publicProfileContent').innerHTML = `
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+                    <img class="avatar-preview" src="${escapeHtml(profile.avatarBase64 || DEFAULT_AVATAR)}" alt="Avatar">
+                    <div><h2 class="modal-title">${escapeHtml(profile.username || 'Jugador')}</h2>
+                    <p style="color:var(--text-secondary);font-size:.85rem;">${isOwn ? 'Este es tu perfil' : 'Perfil de jugador'}</p></div>
+                </div>
+                <div class="modal-section-box">
+                    <div class="modal-section-label">Acerca de mí</div>
+                    <p style="color:#e2e8f0;white-space:pre-wrap;">${escapeHtml(profile.bio || 'Este jugador aún no ha escrito una descripción.')}</p>
+                </div>
+                <div class="modal-section-box">
+                    <div class="modal-section-label">Estadísticas</div>
+                    <div class="profile-stat"><span>Niveles aprobados</span><strong>${passed.length}</strong></div>
+                </div>
+                <div class="modal-section-box">
+                    <div class="modal-section-label">Niveles completados</div>
+                    ${passed.length ? passed.map(n => `<div class="victor-item"><span class="victor-name">${escapeHtml(n)}</span><span class="victor-badge">Aprobado</span></div>`).join('') : '<p style="color:var(--text-secondary);">Todavía no hay niveles aprobados.</p>'}
+                </div>
+                ${isOwn ? '<button class="btn btn-cyan" onclick=\'closeModal("publicProfileModal");openEditProfileModal()\'>Editar mi perfil</button>' : ''}
+            `;
+            openModal('publicProfileModal');
         }
 
         function escapeHtml(str) {
