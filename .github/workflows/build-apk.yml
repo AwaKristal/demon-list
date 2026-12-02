@@ -87,8 +87,8 @@ jobs:
             "fingerprints": []
           }
           EOF
-          yes | bubblewrap update --skipVersionUpgrade
-          yes | bubblewrap build
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap build
           find . -name "*.apk"
 
       - name: Upload APK
