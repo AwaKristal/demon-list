@@ -1795,6 +1795,35 @@
             return keys.size;
         }
 
+        // Splits a player's approved data into beaten levels (100%) and percentage records (<100%).
+        // Beaten = legacy passedLevels + any 100% record. Duplicated records keep only the best one.
+        function getApprovedSummary(profile) {
+            const beatenMap = new Map();
+            const progressMap = new Map();
+            if (!profile) return { beaten: [], progress: [] };
+            (Array.isArray(profile.passedLevels) ? profile.passedLevels : []).forEach(name => {
+                const title = String(name || '').trim();
+                const key = normalizeLevelTitle(title);
+                if (key) beatenMap.set(key, title);
+            });
+            (Array.isArray(profile.levelRecords) ? profile.levelRecords : []).forEach(record => {
+                if (!record) return;
+                const title = String(record.levelTitle || '').trim();
+                const key = normalizeLevelTitle(title);
+                if (!key) return;
+                const pct = Math.max(0, Math.min(100, Number(record.percentage) || 0));
+                if (pct >= 100) { beatenMap.set(key, beatenMap.get(key) || title); return; }
+                if (pct > 0 && (!progressMap.has(key) || progressMap.get(key).percentage < pct)) {
+                    progressMap.set(key, { title, percentage: pct });
+                }
+            });
+            beatenMap.forEach((_, key) => progressMap.delete(key));
+            return {
+                beaten: [...beatenMap.values()],
+                progress: [...progressMap.values()].sort((a, b) => b.percentage - a.percentage)
+            };
+        }
+
         function renderDemonList() {
             const container = document.getElementById('demonList');
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -1929,9 +1958,7 @@
             if (levelsEl) levelsEl.textContent = levelsData.length.toLocaleString();
             if (playersEl) playersEl.textContent = usersData.length.toLocaleString();
             const completionsLabel = document.getElementById('heroCompletionsLabel');
-            const ownCompletions = currentUser && currentUserProfile && Array.isArray(currentUserProfile.passedLevels)
-                ? new Set(currentUserProfile.passedLevels.filter(name => typeof name === 'string' && name.trim())).size
-                : 0;
+            const ownCompletions = currentUser && currentUserProfile ? getBeatenLevelCount(currentUserProfile) : 0;
             if (completionsLabel) completionsLabel.textContent = currentUser
                 ? 'YOUR COMPLETIONS'
                 : 'SIGN IN FOR YOUR COMPLETIONS';
@@ -1961,27 +1988,18 @@
 
             usersData.forEach(u => {
                 const uname = u.username || u.email || 'Player';
-                const passed = Array.isArray(u.passedLevels) ? u.passedLevels : [];
-                const records = Array.isArray(u.levelRecords) ? u.levelRecords : [];
+                const summary = getApprovedSummary(u);
                 const p = ensurePlayer(uname);
-                const passedKeys = new Set(passed.map(title => String(title || '').trim().toLowerCase()));
 
-                // Full completions count as completed levels and award 100% of points.
-                passed.forEach(lvlTitle => {
-                    const key = String(lvlTitle || '').trim().toLowerCase();
+                // Beaten levels (legacy list or 100% records) count as completed and award full points.
+                summary.beaten.forEach(lvlTitle => {
                     p.count += 1;
-                    p.points += (levelPointsMap[key] ?? 25);
+                    p.points += (levelPointsMap[normalizeLevelTitle(lvlTitle)] ?? 25);
                 });
 
-                // Approved progress records award points proportionally to their percentage.
-                // Skip a record if the level is already in passedLevels to avoid double-awarding.
-                records.forEach(record => {
-                    if (!record) return;
-                    const key = String(record.levelTitle || '').trim().toLowerCase();
-                    if (!key || passedKeys.has(key)) return;
-                    const percentage = Math.max(0, Math.min(100, Number(record.percentage) || 0));
-                    const fullPoints = levelPointsMap[key] ?? 25;
-                    p.points += Math.floor(fullPoints * percentage / 100);
+                // Percentage records award points proportionally to their percentage.
+                summary.progress.forEach(r => {
+                    p.points += Math.floor((levelPointsMap[normalizeLevelTitle(r.title)] ?? 25) * r.percentage / 100);
                 });
             });
 
@@ -2647,7 +2665,7 @@
                     <img src="${escapeHtml(u.avatarBase64 || DEFAULT_AVATAR)}" alt="Avatar">
                     <div style="min-width:0;flex:1;">
                         <strong style="display:block;color:#fff;">${escapeHtml(u.username || 'Player')}</strong>
-                        <small style="color:var(--text-secondary);">${Array.isArray(u.passedLevels) ? u.passedLevels.length : 0} approved levels</small>
+                        <small style="color:var(--text-secondary);">${getApprovedSummary(u).beaten.length} approved levels &middot; ${getApprovedSummary(u).progress.length} approved records</small>
                     </div>
                     <span style="color:var(--accent-cyan);">View profile →</span>
                 </div>`).join('');
@@ -2677,7 +2695,7 @@
                     profile = {id: snap.id, ...snap.data()};
                 } catch (err) { showToast("Could not load profile.", 'error'); return; }
             }
-            const passed = Array.isArray(profile.passedLevels) ? profile.passedLevels : [];
+            const summary = getApprovedSummary(profile);
             const pointsByTitle = {};
             const totalCount = Math.max(levelsData.length, 1);
             levelsData.forEach(lvl => {
@@ -2685,15 +2703,8 @@
                 pointsByTitle[String(lvl.title || '').trim().toLowerCase()] =
                     (lvl.points !== undefined && lvl.points !== null) ? Math.max(0, Number(lvl.points) || 0) : fallback;
             });
-            const passedKeys = new Set(passed.map(title => String(title || '').trim().toLowerCase()));
-            const fullPoints = passed.reduce((sum, title) => sum + (pointsByTitle[String(title).trim().toLowerCase()] ?? 25), 0);
-            const progressPoints = (Array.isArray(profile.levelRecords) ? profile.levelRecords : []).reduce((sum, record) => {
-                if (!record) return sum;
-                const key = String(record.levelTitle || '').trim().toLowerCase();
-                if (!key || passedKeys.has(key)) return sum;
-                const percentage = Math.max(0, Math.min(100, Number(record.percentage) || 0));
-                return sum + Math.floor((pointsByTitle[key] ?? 25) * percentage / 100);
-            }, 0);
+            const fullPoints = summary.beaten.reduce((sum, title) => sum + (pointsByTitle[normalizeLevelTitle(title)] ?? 25), 0);
+            const progressPoints = summary.progress.reduce((sum, r) => sum + Math.floor((pointsByTitle[normalizeLevelTitle(r.title)] ?? 25) * r.percentage / 100), 0);
             const totalPoints = fullPoints + progressPoints;
             const isOwn = currentUser && currentUser.uid === uid;
             const accountCreatedAt = profile.createdAt || (isOwn && currentUser && currentUser.metadata && currentUser.metadata.creationTime) || null;
@@ -2711,12 +2722,17 @@
                 </div>
                 <div class="modal-section-box">
                     <div class="modal-section-label">Statistics</div>
-                    <div class="profile-stat"><span>Approved levels</span><strong>${passed.length}</strong></div>
+                    <div class="profile-stat"><span>Approved levels</span><strong>${summary.beaten.length}</strong></div>
+                    <div class="profile-stat"><span>Approved records</span><strong>${summary.progress.length}</strong></div>
                     <div class="profile-stat"><span>Total points</span><strong>${totalPoints.toLocaleString()} pts</strong></div>
                 </div>
                 <div class="modal-section-box">
                     <div class="modal-section-label">Completed Levels</div>
-                    ${passed.length ? passed.map(n => `<div class="completion-item"><span class="completion-name">${escapeHtml(n)}</span><span class="completion-badge">Approved</span></div>`).join('') : '<p style="color:var(--text-secondary);">No approved levels yet.</p>'}
+                    ${summary.beaten.length ? summary.beaten.map(n => `<div class="completion-item"><span class="completion-name">${escapeHtml(n)}</span><span class="completion-badge">Approved</span></div>`).join('') : '<p style="color:var(--text-secondary);">No approved levels yet.</p>'}
+                </div>
+                <div class="modal-section-box">
+                    <div class="modal-section-label">Approved Records</div>
+                    ${summary.progress.length ? summary.progress.map(r => `<div class="completion-item" style="flex-direction:column;align-items:stretch;gap:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><span class="completion-name">${escapeHtml(r.title)}</span><span class="completion-badge">${r.percentage}%</span></div><div class="card-progress" style="max-width:none;margin-top:0;"><div class="card-progress-track"><div class="card-progress-fill" style="width:${r.percentage}%"></div></div></div></div>`).join('') : '<p style="color:var(--text-secondary);">No approved records yet.</p>'}
                 </div>
                 ${isOwn ? '<button class="btn btn-cyan" onclick=\'closeModal("publicProfileModal");openEditProfileModal()\'>Edit My Profile</button>' : ''}
             `;
