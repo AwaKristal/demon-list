@@ -2409,6 +2409,24 @@
                 showToast('Your account needs a username before submitting.', 'warning');
                 return;
             }
+            // Block records that do not improve on what the account already has approved.
+            if (type === 'completion') {
+                const chosenLevel = levelsData.find(l => l.id === document.getElementById('subExistingLevelSelect').value);
+                if (chosenLevel) {
+                    const currentBest = getUserLevelPercentage(chosenLevel, accountData);
+                    if (currentBest >= 100) {
+                        showToast(`You already beat ${chosenLevel.title}. You cannot submit more records for this level.`, 'error');
+                        return;
+                    }
+                    const mode = document.getElementById('subRecordMode').value;
+                    const requested = mode === 'beaten' ? 100 : Number(document.getElementById('subPercentage').value);
+                    if (currentBest > 0 && Number.isInteger(requested) && requested <= currentBest) {
+                        showToast(`You already have ${currentBest}% approved on ${chosenLevel.title}. Submit a higher percentage.`, 'error');
+                        return;
+                    }
+                }
+            }
+
             const file = document.getElementById('subImageFile').files[0];
 
             let imageBase64 = "";
@@ -2548,22 +2566,26 @@
                 return;
             }
             const existingRecords = Array.isArray(accountData.levelRecords) ? accountData.levelRecords : [];
-            if (existingRecords.some(record => record && record.levelId === lvl.id)) {
+            const currentBest = getUserLevelPercentage(lvl, accountData);
+            if (currentBest >= percentage) {
                 await db.collection('submissions').doc(subId).delete();
-                showToast('This account already has an approved record for this level. Duplicate submission removed.', 'warning');
+                showToast(`This account already has ${currentBest}% approved on this level. Submission removed.`, 'warning');
                 return;
             }
 
             // Records are private player progress; they do not modify the public Victors list
-            // and do not award completed-level leaderboard credit.
-            await accountRef.update({
-                levelRecords: firebase.firestore.FieldValue.arrayUnion({
-                    levelId: lvl.id,
-                    levelTitle: lvl.title,
-                    percentage,
-                    approvedAt: Date.now()
-                })
+            // and do not award completed-level leaderboard credit. A better record replaces
+            // the previous one so points are never counted twice for the same level.
+            const lvlKey = normalizeLevelTitle(lvl.title);
+            const keptRecords = existingRecords.filter(record => !record ||
+                !((record.levelId && record.levelId === lvl.id) || normalizeLevelTitle(record.levelTitle) === lvlKey));
+            keptRecords.push({
+                levelId: lvl.id,
+                levelTitle: lvl.title,
+                percentage,
+                approvedAt: Date.now()
             });
+            await accountRef.update({ levelRecords: keptRecords });
 
             await db.collection('submissions').doc(subId).delete();
             showToast(`Approved: ${approvedPlayerName} — ${lvl.title}: ${percentage}%.`);
