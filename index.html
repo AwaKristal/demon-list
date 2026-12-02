@@ -370,6 +370,7 @@
             padding: 9px 14px; border-radius: 10px; margin-bottom: 6px;
         }
         .completion-badge { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: rgba(0, 240, 255, 0.14); color: var(--accent-cyan); }
+        .passed-mark { display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:4px 9px; border-radius:999px; background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.38); color:#34d399; font-size:.72rem; font-weight:800; }
         .completion-name { font-weight: 700; color: #f8fafc; }
 
         .avatar-preview {
@@ -507,7 +508,7 @@
     <section class="hero-stats" aria-label="Community statistics">
         <div class="hero-stat"><span>RANKED LEVELS</span><strong id="heroLevels">0</strong></div>
         <div class="hero-stat"><span>PLAYERS</span><strong id="heroPlayers">0</strong></div>
-        <div class="hero-stat"><span>APPROVED COMPLETIONS</span><strong id="heroCompletions">0</strong></div>
+        <div class="hero-stat"><span id="heroCompletionsLabel">YOUR APPROVED COMPLETIONS</span><strong id="heroCompletions">0</strong></div>
     </section>
 
     <!-- Banner de verificación de correo -->
@@ -596,6 +597,7 @@
                         <span class="modal-rank" id="modalRank">#1</span>
                         <h2 class="modal-title" id="modalTitle">Level</h2>
                     </div>
+                    <div id="modalPassedMark" class="passed-mark" style="display:none;">✓ You beat this level</div>
                     <p class="modal-creator-sub" id="modalCreatorLine"></p>
                 </div>
 
@@ -791,6 +793,7 @@
             <div class="modal-body">
                 <h2 class="modal-title">Submit a Completion / Level</h2>
 
+                <div id="submissionRestrictionNotice" role="alert" style="display:none;padding:12px;border-radius:10px;background:rgba(255,92,147,.13);border:1px solid rgba(255,92,147,.4);color:#ff9fbe;"></div>
                 <form id="submissionForm" onsubmit="handleSubmissionCreate(event)" style="display:flex; flex-direction:column; gap:13px;">
                     <div class="form-group">
                         <label class="form-label">Submission Type</label>
@@ -849,6 +852,7 @@
                     <button type="button" class="tab-btn active" id="adminTabAddBtn" onclick="switchAdminTab('add')">+ Add Level</button>
                     <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">✏️ Edit / Delete Levels</button>
                     <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">📥 Submissions (<span id="subsCountBadge">0</span>)</button>
+                    <button type="button" class="tab-btn" id="adminTabMuteBtn" onclick="switchAdminTab('mute')">🔇 Submit Mutes</button>
                 </div>
 
                 <!-- Añadir nivel -->
@@ -964,6 +968,39 @@
                             <button type="button" class="btn" onclick="document.getElementById('adminEditForm').style.display='none'">Cancel</button>
                         </div>
                     </form>
+                </div>
+
+                <!-- Submit mute / ban management -->
+                <div id="adminMuteSection" style="display:none; flex-direction:column; gap:12px;">
+                    <div class="modal-section-box" style="display:flex;flex-direction:column;gap:10px;">
+                        <strong>Mute or permanently block submissions</strong>
+                        <p style="margin:0;color:var(--text-secondary);font-size:.85rem;">Only your admin account can apply or remove these restrictions. Your own account is excluded.</p>
+                        <div class="form-group">
+                            <label class="form-label">Player account</label>
+                            <select class="form-select" id="muteTargetUid"></select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Duration</label>
+                                <select class="form-select" id="muteDuration">
+                                    <option value="3600000">1 hour</option>
+                                    <option value="86400000">24 hours</option>
+                                    <option value="604800000">7 days</option>
+                                    <option value="permanent">Permanent</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Reason (shown to player)</label>
+                                <input type="text" class="form-input" id="muteReason" maxlength="300" placeholder="Explain why submissions are restricted">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-pink" onclick="applySubmissionMute()">Apply restriction</button>
+                            <button type="button" class="btn btn-cyan" onclick="removeSubmissionMute()">Remove restriction</button>
+                            <button type="button" class="btn" onclick="refreshMuteStatus()">Refresh status</button>
+                        </div>
+                        <div id="muteTargetStatus" style="font-size:.9rem;color:var(--text-secondary);">Choose an account to view its restriction status.</div>
+                    </div>
                 </div>
 
                 <!-- Submissions -->
@@ -1332,6 +1369,8 @@
                 currentUserProfile = null;
                 banner.style.display = 'none';
                 renderLoggedOutNav();
+                updateHeroStats();
+                renderDemonList();
                 return;
             }
 
@@ -1365,6 +1404,8 @@
                 showToast('Signed in, but player data could not be loaded. Check email verification and Firestore rules.', 'warning');
             }
             renderLoggedInNav();
+            updateHeroStats();
+            renderDemonList();
         });
 
         function renderLoggedInNav() {
@@ -1428,9 +1469,16 @@
         db.collection('users').onSnapshot((snap) => {
             usersData = [];
             snap.forEach(doc => usersData.push({ id: doc.id, ...doc.data() }));
+            // Keep the logged-in player's approved completions in sync so the check appears without a refresh.
+            if (currentUser) {
+                const ownDoc = usersData.find(u => u.id === currentUser.uid);
+                if (ownDoc) currentUserProfile = { ...(currentUserProfile || {}), ...ownDoc };
+                renderDemonList();
+            }
             renderLeaderboards();
             updateHeroStats();
             if (document.getElementById('usersView').style.display === 'flex') renderUsersList();
+            if (document.getElementById('adminMuteSection') && document.getElementById('adminMuteSection').style.display === 'flex') populateMuteTargetDropdown();
         });
 
         // Edit Profile (foto máx 1 MB + usuario + descripción)
@@ -1555,30 +1603,41 @@
             }
         }
 
-        // Modal de Approved Levels (botón aparte)
+        // Approved completions are private to the currently signed-in account.
         async function openApprovedLevelsModal() {
-            if (!currentUser) return;
+            if (!currentUser) {
+                showToast('Sign in to see your approved completions.', 'warning');
+                openAuthModal('login');
+                return;
+            }
+            const box = document.getElementById('approvedLevelsList');
+            box.innerHTML = `<div class="empty-state">Loading your approved completions...</div>`;
+            openModal('approvedLevelsModal');
             try {
                 const latestProfile = await db.collection('users').doc(currentUser.uid).get();
-                if (latestProfile.exists) currentUserProfile = latestProfile.data();
+                if (!latestProfile.exists) {
+                    currentUserProfile = { ...(currentUserProfile || {}), passedLevels: [] };
+                } else {
+                    currentUserProfile = { ...(currentUserProfile || {}), ...latestProfile.data() };
+                }
+                const passed = Array.isArray(currentUserProfile.passedLevels)
+                    ? [...new Set(currentUserProfile.passedLevels.filter(name => typeof name === 'string' && name.trim()))]
+                    : [];
+                if (!passed.length) {
+                    box.innerHTML = `<div class="empty-state">You don't have any approved completions yet.</div>`;
+                } else {
+                    box.innerHTML = passed.map(lvlName => `
+                        <div class="completion-item">
+                            <span class="completion-name">${escapeHtml(lvlName)}</span>
+                            <span class="completion-badge">✓ Approved</span>
+                        </div>
+                    `).join('');
+                }
+                updateHeroStats();
             } catch (err) {
-                showToast("Could not refresh your approved levels.", 'error');
+                box.innerHTML = `<div class="empty-state">Could not load your approved completions. Please try again.</div>`;
+                showToast('Could not refresh your approved completions.', 'error');
             }
-            const passed = (currentUserProfile && Array.isArray(currentUserProfile.passedLevels))
-                ? currentUserProfile.passedLevels
-                : [];
-            const box = document.getElementById('approvedLevelsList');
-            if (!passed.length) {
-                box.innerHTML = `<div class="empty-state">You don't have any approved levels yet.</div>`;
-            } else {
-                box.innerHTML = passed.map(lvlName => `
-                    <div class="completion-item">
-                        <span class="completion-name">${escapeHtml(lvlName)}</span>
-                        <span class="completion-badge">Approved</span>
-                    </div>
-                `).join('');
-            }
-            openModal('approvedLevelsModal');
         }
 
         // Admin password de Admin guardada en users/{uid} en cada acción admin
@@ -1678,6 +1737,10 @@
                 else if (rank === 3) { rankClass = 'rank-3'; badge = `<span class="tier-tag">TOP 3</span>`; }
                 else if (rank <= 10) { rankClass = 'rank-top10'; }
 
+                const passedNames = currentUserProfile && Array.isArray(currentUserProfile.passedLevels) ? currentUserProfile.passedLevels : [];
+                const userPassedLevel = !!currentUser && passedNames.some(name => String(name).trim().toLowerCase() === String(level.title || '').trim().toLowerCase());
+                const passedMarkHtml = userPassedLevel ? `<span class="passed-mark">✓ You beat this level</span>` : '';
+
                 const card = document.createElement('div');
                 card.className = `level-card ${rankClass}`;
                 card.innerHTML = `
@@ -1694,6 +1757,7 @@
                             </div>
                             ${badge}
                         </div>
+                        ${passedMarkHtml}
                         <div class="details-grid">
                             <div class="meta-chip">
                                 <span class="meta-label">Points</span>
@@ -1724,6 +1788,10 @@
             document.getElementById('modalImg').src = level.img;
             document.getElementById('modalRank').textContent = `#${level.rank}`;
             document.getElementById('modalTitle').textContent = level.title;
+            const passedNames = currentUserProfile && Array.isArray(currentUserProfile.passedLevels) ? currentUserProfile.passedLevels : [];
+            const userPassedLevel = !!currentUser && passedNames.some(name => String(name).trim().toLowerCase() === String(level.title || '').trim().toLowerCase());
+            const passedMark = document.getElementById('modalPassedMark');
+            if (passedMark) passedMark.style.display = userPassedLevel ? 'inline-flex' : 'none';
             document.getElementById('modalCreatorLine').innerHTML = `${escapeHtml(displayCreatorLabel(level.creatorLabel))} <strong>${escapeHtml(level.creator)}</strong>`;
             document.getElementById('modalVerifier').textContent = level.verifier;
             const legacyPts = Math.pow(Math.max(1, levelsData.length - (Number(level.rank) || levelsData.length) + 1), 2) * 10;
@@ -1761,8 +1829,14 @@
             const completionsEl = document.getElementById('heroCompletions');
             if (levelsEl) levelsEl.textContent = levelsData.length.toLocaleString();
             if (playersEl) playersEl.textContent = usersData.length.toLocaleString();
-            const total = usersData.reduce((sum, user) => sum + (Array.isArray(user.passedLevels) ? user.passedLevels.length : 0), 0);
-            if (completionsEl) completionsEl.textContent = total.toLocaleString();
+            const completionsLabel = document.getElementById('heroCompletionsLabel');
+            const ownCompletions = currentUser && currentUserProfile && Array.isArray(currentUserProfile.passedLevels)
+                ? new Set(currentUserProfile.passedLevels.filter(name => typeof name === 'string' && name.trim())).size
+                : 0;
+            if (completionsLabel) completionsLabel.textContent = currentUser
+                ? 'YOUR APPROVED COMPLETIONS'
+                : 'SIGN IN FOR YOUR COMPLETIONS';
+            if (completionsEl) completionsEl.textContent = ownCompletions.toLocaleString();
         }
 
         // Leaderboards
@@ -1831,10 +1905,103 @@
             document.getElementById('adminTabAddBtn').classList.toggle('active', tab === 'add');
             document.getElementById('adminTabEditBtn').classList.toggle('active', tab === 'edit');
             document.getElementById('adminTabSubsBtn').classList.toggle('active', tab === 'subs');
+            document.getElementById('adminTabMuteBtn').classList.toggle('active', tab === 'mute');
 
             document.getElementById('adminAddLevelForm').style.display = tab === 'add' ? 'flex' : 'none';
             document.getElementById('adminEditSection').style.display = tab === 'edit' ? 'flex' : 'none';
             document.getElementById('adminSubsSection').style.display = tab === 'subs' ? 'flex' : 'none';
+            document.getElementById('adminMuteSection').style.display = tab === 'mute' ? 'flex' : 'none';
+            if (tab === 'mute') populateMuteTargetDropdown();
+        }
+
+        function populateMuteTargetDropdown() {
+            const select = document.getElementById('muteTargetUid');
+            if (!select) return;
+            const previous = select.value;
+            const targets = usersData.filter(u => u.id && u.id !== ADMIN_UID);
+            select.innerHTML = targets.map(u => `<option value="${escapeHtml(u.id)}">@${escapeHtml(u.username || 'Player')} (${escapeHtml(u.id.slice(0,8))})</option>`).join('');
+            if (targets.some(u => u.id === previous)) select.value = previous;
+            refreshMuteStatus();
+        }
+
+        async function getSubmissionRestriction(uid) {
+            if (!uid || uid === ADMIN_UID) return null;
+            const snap = await db.collection('submissionRestrictions').doc(uid).get();
+            if (!snap.exists) return null;
+            const data = snap.data() || {};
+            if (data.permanent === true) return data;
+            const expiry = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate().getTime() : 0;
+            if (expiry > Date.now()) return data;
+            return null;
+        }
+
+        function restrictionMessage(data) {
+            if (!data) return '';
+            const reason = String(data.reason || 'No reason provided.');
+            if (data.permanent) return `Submissions are permanently disabled for your account. Reason: ${reason}`;
+            const until = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate().toLocaleString() : 'an unspecified time';
+            return `Your submissions are temporarily disabled until ${until}. Reason: ${reason}`;
+        }
+
+        async function updateSubmissionRestrictionNotice() {
+            const notice = document.getElementById('submissionRestrictionNotice');
+            if (!notice) return null;
+            if (!currentUser || currentUser.uid === ADMIN_UID) {
+                notice.style.display = 'none'; notice.textContent = ''; return null;
+            }
+            try {
+                const restriction = await getSubmissionRestriction(currentUser.uid);
+                notice.textContent = restrictionMessage(restriction);
+                notice.style.display = restriction ? 'block' : 'none';
+                return restriction;
+            } catch (err) {
+                console.warn('Could not check submission restriction:', err);
+                notice.textContent = 'Could not check submission permissions. Please try again later.';
+                notice.style.display = 'block';
+                return { checkFailed: true };
+            }
+        }
+
+        async function refreshMuteStatus() {
+            const uid = document.getElementById('muteTargetUid') && document.getElementById('muteTargetUid').value;
+            const status = document.getElementById('muteTargetStatus');
+            if (!status) return;
+            if (!uid) { status.textContent = 'No registered player accounts available.'; return; }
+            try {
+                const data = await getSubmissionRestriction(uid);
+                status.textContent = data ? `Restricted: ${restrictionMessage(data)}` : 'This account currently has no active submission restriction.';
+            } catch (err) { status.textContent = 'Could not read restriction status. Check Firestore rules.'; }
+        }
+
+        async function applySubmissionMute() {
+            if (!isUserAdmin()) { showToast('Only the administrator can manage submission restrictions.', 'error'); return; }
+            if (!(await verifyAdminSecretKey())) return;
+            const uid = document.getElementById('muteTargetUid').value;
+            const reason = document.getElementById('muteReason').value.trim();
+            const duration = document.getElementById('muteDuration').value;
+            if (!uid || uid === ADMIN_UID) { showToast('You cannot restrict your own admin account.', 'error'); return; }
+            if (!reason) { showToast('Enter a reason; it will be shown to the player.', 'warning'); return; }
+            const target = usersData.find(u => u.id === uid);
+            if (!target) { showToast('That player account was not found.', 'error'); return; }
+            const permanent = duration === 'permanent';
+            const payload = { permanent, reason: reason.slice(0,300), targetUsername: target.username || 'Player', updatedBy: currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), expiresAt: permanent ? null : firebase.firestore.Timestamp.fromDate(new Date(Date.now() + Number(duration))) };
+            try {
+                await db.collection('submissionRestrictions').doc(uid).set(payload);
+                showToast(permanent ? 'Permanent submission restriction applied.' : 'Temporary submission mute applied.');
+                await refreshMuteStatus();
+            } catch (err) { console.error(err); showToast('Could not save restriction. Check Firestore rules.', 'error'); }
+        }
+
+        async function removeSubmissionMute() {
+            if (!isUserAdmin()) { showToast('Only the administrator can remove submission restrictions.', 'error'); return; }
+            if (!(await verifyAdminSecretKey())) return;
+            const uid = document.getElementById('muteTargetUid').value;
+            if (!uid || uid === ADMIN_UID) { showToast('Invalid target account.', 'error'); return; }
+            try {
+                await db.collection('submissionRestrictions').doc(uid).delete();
+                showToast('Submission restriction removed.');
+                await refreshMuteStatus();
+            } catch (err) { console.error(err); showToast('Could not remove restriction. Check Firestore rules.', 'error'); }
         }
 
         async function handleAdminAddLevel(e) {
@@ -1994,6 +2161,7 @@
             populateExistingLevelsDropdown();
             toggleSubmissionFields();
             openModal('submitRecordModal');
+            updateSubmissionRestrictionNotice();
         }
 
         function populateExistingLevelsDropdown() {
@@ -2020,6 +2188,13 @@
         async function handleSubmissionCreate(e) {
             e.preventDefault();
             if (!currentUser || !currentUser.emailVerified) return;
+            if (currentUser.uid !== ADMIN_UID) {
+                const restriction = await updateSubmissionRestrictionNotice();
+                if (restriction) {
+                    showToast(restriction.checkFailed ? 'Could not verify submission permissions. Try again later.' : restrictionMessage(restriction), 'error');
+                    return;
+                }
+            }
 
             const type = document.getElementById('subType').value;
             // A Firebase login alone is not enough: the public player profile must exist too.
