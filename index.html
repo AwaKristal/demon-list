@@ -530,7 +530,7 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="text" id="searchInput" placeholder="Search levels, creators, verifiers, or victors...">
+                <input type="search" id="searchInput" name="level-search" placeholder="Search levels, creators, verifiers, or victors..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             </div>
 
             <div class="filter-buttons">
@@ -550,7 +550,7 @@
         <div class="controls-wrapper" style="max-width:none;">
             <div class="search-box">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="userSearchInput" type="text" placeholder="Search players...">
+                <input id="userSearchInput" name="player-search" type="search" placeholder="Search players..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             </div>
             <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
         </div>
@@ -984,6 +984,9 @@
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
+        const authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((err) => {
+            console.error('Could not set auth persistence:', err);
+        });
         const db = firebase.firestore();
 
         const ADMIN_UID = "Ic5JggIE8vaS5q39XiRQw7zNSoG3";
@@ -1175,7 +1178,9 @@
             e.preventDefault();
             if (authSubmitting) return;
 
-            if (window.grecaptcha && recaptchaWidgetId !== null) {
+            // reCAPTCHA is required for account creation only. Do not let a captcha
+            // widget/configuration issue prevent existing users from signing in.
+            if (authMode === 'register' && window.grecaptcha && recaptchaWidgetId !== null) {
                 const token = grecaptcha.getResponse(recaptchaWidgetId);
                 if (!token) {
                     showToast("⚠️ Complete the reCAPTCHA first.");
@@ -1202,6 +1207,7 @@
 
             authSubmitting = true;
             try {
+                await authPersistenceReady;
                 if (authMode === 'register') {
                     if (!usernameInput) {
                         showToast("⚠️ Enter your username.");
@@ -1257,7 +1263,19 @@
                 }
             } catch (err) {
                 blockingUnverifiedLogin = false;
-                showToast("❌ " + err.message);
+                console.error('Authentication failed:', err);
+                const authMessages = {
+                    'auth/invalid-email': 'That email address is not valid.',
+                    'auth/user-not-found': 'No account was found with that email.',
+                    'auth/wrong-password': 'Incorrect email or password.',
+                    'auth/invalid-credential': 'Incorrect email or password.',
+                    'auth/too-many-requests': 'Too many attempts. Please wait and try again.',
+                    'auth/network-request-failed': 'Network error. Check your connection and try again.',
+                    'auth/email-already-in-use': 'An account already exists with that email.',
+                    'auth/weak-password': 'Choose a stronger password (at least 6 characters).',
+                    'auth/operation-not-allowed': 'Email/password sign-in is disabled in Firebase Authentication.'
+                };
+                showToast("❌ " + (authMessages[err.code] || err.message || 'Could not authenticate.'));
             } finally {
                 authSubmitting = false;
                 if (window.grecaptcha && recaptchaWidgetId !== null) {
