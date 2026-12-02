@@ -150,6 +150,15 @@
             width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
             border: 1px solid var(--accent-cyan);
         }
+        .account-menu-wrap { position:relative; }
+        .user-chip { cursor:pointer; font:inherit; }
+        .user-chip:hover, .user-chip[aria-expanded="true"] { border-color:rgba(0,240,255,.55); background:rgba(0,240,255,.09); }
+        .account-menu { position:absolute; top:calc(100% + 9px); right:0; min-width:180px; padding:7px; display:flex; flex-direction:column; gap:4px; border:1px solid rgba(0,240,255,.28); border-radius:13px; background:rgba(9,12,22,.98); box-shadow:0 16px 40px rgba(0,0,0,.45); z-index:1200; }
+        .account-menu[hidden] { display:none !important; }
+        .account-menu button { width:100%; text-align:left; border:0; background:transparent; color:#f8fafc; padding:10px 12px; border-radius:8px; font:700 .82rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+        .account-menu button:hover { background:rgba(0,240,255,.12); color:var(--accent-cyan); }
+        .account-menu .menu-danger:hover { color:#ff5c93; background:rgba(255,0,85,.12); }
+        .user-chip .menu-chevron { color:var(--accent-cyan); font-size:.9rem; margin-left:2px; }
 
         .status-banner {
             width: 100%;
@@ -530,7 +539,7 @@
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <input type="search" id="searchInput" name="level-search" placeholder="Search levels, creators, verifiers, or victors..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <input type="text" id="searchInput" inputmode="search" role="searchbox" placeholder="Search levels, creators, verifiers, or victors..." autocomplete="off" aria-autocomplete="none" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly onfocus="setTimeout(() => this.removeAttribute('readonly'), 250)">
             </div>
 
             <div class="filter-buttons">
@@ -550,7 +559,7 @@
         <div class="controls-wrapper" style="max-width:none;">
             <div class="search-box">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="userSearchInput" name="player-search" type="search" placeholder="Search players..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <input id="userSearchInput" type="text" inputmode="search" role="searchbox" placeholder="Search players..." autocomplete="off" aria-autocomplete="none" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" readonly onfocus="setTimeout(() => this.removeAttribute('readonly'), 250)">
             </div>
             <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
         </div>
@@ -984,9 +993,6 @@
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
-        const authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((err) => {
-            console.error('Could not set auth persistence:', err);
-        });
         const db = firebase.firestore();
 
         const ADMIN_UID = "Ic5JggIE8vaS5q39XiRQw7zNSoG3";
@@ -1207,7 +1213,7 @@
 
             authSubmitting = true;
             try {
-                await authPersistenceReady;
+                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
                 if (authMode === 'register') {
                     if (!usernameInput) {
                         showToast("⚠️ Enter your username.");
@@ -1245,19 +1251,16 @@
                     await cred.user.reload();
                     const freshUser = auth.currentUser;
 
-                    if (!freshUser.emailVerified) {
-                        await auth.signOut();
-                        blockingUnverifiedLogin = false;
-                        document.getElementById('unverifiedBannerText').textContent =
-                            "You cannot sign in until your email is verified. Check your inbox or spam folder.";
-                        document.getElementById('unverifiedBanner').style.display = 'flex';
-                        showToast("You must verify your email before signing in.");
-                        return;
-                    }
-
                     blockingUnverifiedLogin = false;
-                    document.getElementById('unverifiedBanner').style.display = 'none';
-                    showToast("Signed in successfully.");
+                    if (!freshUser.emailVerified) {
+                        document.getElementById('unverifiedBannerText').textContent =
+                            "You are signed in, but your email is not verified. Verify it to access all game features.";
+                        document.getElementById('unverifiedBanner').style.display = 'flex';
+                        showToast("Signed in. Please verify your email to access all features.", 'warning');
+                    } else {
+                        document.getElementById('unverifiedBanner').style.display = 'none';
+                        showToast("Signed in successfully.");
+                    }
                     closeModal('authModal');
                     document.getElementById('authForm').reset();
                 }
@@ -1273,7 +1276,11 @@
                     'auth/network-request-failed': 'Network error. Check your connection and try again.',
                     'auth/email-already-in-use': 'An account already exists with that email.',
                     'auth/weak-password': 'Choose a stronger password (at least 6 characters).',
-                    'auth/operation-not-allowed': 'Email/password sign-in is disabled in Firebase Authentication.'
+                    'auth/operation-not-allowed': 'Email/password sign-in is disabled in Firebase Authentication.',
+                    'auth/unauthorized-domain': 'This website domain is not authorized in Firebase Authentication settings.',
+                    'auth/invalid-api-key': 'Firebase rejected the API key. Check the Firebase configuration.',
+                    'auth/user-disabled': 'This account has been disabled.',
+                    'auth/credential-too-old': 'Please sign in again and retry.'
                 };
                 showToast("❌ " + (authMessages[err.code] || err.message || 'Could not authenticate.'));
             } finally {
@@ -1319,70 +1326,95 @@
         }
 
         auth.onAuthStateChanged(async (user) => {
-            if (blockingUnverifiedLogin) return;
-
-            if (user && !user.emailVerified) {
-                await auth.signOut();
-                currentUser = null;
-                currentUserProfile = null;
-                renderLoggedOutNav();
-                document.getElementById('unverifiedBannerText').textContent =
-                    "Your email is not verified. Verify it before signing in.";
-                document.getElementById('unverifiedBanner').style.display = 'flex';
-                return;
-            }
-
-            currentUser = user;
-            const navActions = document.getElementById('navActions');
-            document.getElementById('unverifiedBanner').style.display = 'none';
-
+            currentUser = user || null;
+            const banner = document.getElementById('unverifiedBanner');
             if (!user) {
                 currentUserProfile = null;
+                banner.style.display = 'none';
                 renderLoggedOutNav();
                 return;
             }
 
-            const userRef = db.collection('users').doc(user.uid);
-            const snap = await userRef.get();
-            if (snap.exists) {
-                currentUserProfile = snap.data();
-                if (!currentUserProfile.username && user.displayName) {
-                    currentUserProfile.username = user.displayName;
-                    await userRef.update({ username: user.displayName });
-                }
+            if (!user.emailVerified) {
+                document.getElementById('unverifiedBannerText').textContent =
+                    "You are signed in, but your email is not verified. Verify it to access all game features.";
+                banner.style.display = 'flex';
             } else {
-                currentUserProfile = {
-                    username: user.displayName || "Player",
-                    email: user.email,
-                    bio: "",
-                    avatarBase64: "",
-                    passedLevels: [],
-                    secretPassword: ""
-                };
-                await userRef.set(currentUserProfile);
+                banner.style.display = 'none';
             }
 
-            const displayUser = currentUserProfile.username || user.displayName || "Player";
-            const avatarSrc = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
+            // Auth state must render even if Firestore rules block unverified accounts.
+            currentUserProfile = {
+                username: user.displayName || 'Player', email: user.email, bio: '',
+                avatarBase64: '', passedLevels: [], secretPassword: ''
+            };
+            try {
+                const userRef = db.collection('users').doc(user.uid);
+                const snap = await userRef.get();
+                if (snap.exists) {
+                    currentUserProfile = { ...currentUserProfile, ...snap.data() };
+                    if (!currentUserProfile.username && user.displayName) {
+                        currentUserProfile.username = user.displayName;
+                        if (user.emailVerified) await userRef.update({ username: user.displayName });
+                    }
+                } else if (user.emailVerified) {
+                    await userRef.set(currentUserProfile);
+                }
+            } catch (err) {
+                console.warn('Could not load player profile from Firestore:', err);
+                showToast('Signed in, but player data could not be loaded. Check email verification and Firestore rules.', 'warning');
+            }
+            renderLoggedInNav();
+        });
 
+        function renderLoggedInNav() {
+            if (!currentUser) return;
+            const displayUser = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || 'Player';
+            const avatarSrc = (currentUserProfile && currentUserProfile.avatarBase64) || DEFAULT_AVATAR;
             let html = `
-                <div class="user-chip">
-                    <img src="${escapeHtml(avatarSrc)}" alt="Avatar">
-                    <span>${escapeHtml(displayUser)}</span>
+                <div class="account-menu-wrap">
+                    <button type="button" class="user-chip" id="accountMenuButton" aria-haspopup="menu" aria-expanded="false" onclick="toggleAccountMenu(event)">
+                        <img src="${escapeHtml(avatarSrc)}" alt="Profile picture">
+                        <span>${escapeHtml(displayUser)}</span><span class="menu-chevron">⌄</span>
+                    </button>
+                    <div class="account-menu" id="accountMenu" role="menu" hidden>
+                        <button type="button" role="menuitem" onclick="closeAccountMenu();openOwnProfile()">View Profile</button>
+                        <button type="button" role="menuitem" onclick="closeAccountMenu();openEditProfileModal()">Edit Profile</button>
+                    </div>
                 </div>
-                <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
-                <button class="btn" onclick="openEditProfileModal()">Edit Profile</button>
                 <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Approved Levels</button>
                 <button class="btn btn-green" onclick="openSubmissionModal()">+ Submit Record</button>
                 <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>
             `;
-
             if (isUserAdmin()) {
                 html += `<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>`;
                 listenSubmissions();
             }
+            document.getElementById('navActions').innerHTML = html;
+        }
 
-            navActions.innerHTML = html;
+        function toggleAccountMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('accountMenu');
+            const button = document.getElementById('accountMenuButton');
+            if (!menu || !button) return;
+            const opening = menu.hidden;
+            menu.hidden = !opening;
+            button.setAttribute('aria-expanded', String(opening));
+        }
+
+        function closeAccountMenu() {
+            const menu = document.getElementById('accountMenu');
+            const button = document.getElementById('accountMenuButton');
+            if (menu) menu.hidden = true;
+            if (button) button.setAttribute('aria-expanded', 'false');
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.account-menu-wrap')) closeAccountMenu();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeAccountMenu();
         });
 
         function renderLoggedOutNav() {
@@ -1481,18 +1513,13 @@
 
         async function refreshCurrentUserNav() {
             if (!currentUser) return;
-            const snap = await db.collection('users').doc(currentUser.uid).get();
-            if (snap.exists) currentUserProfile = snap.data();
-            const name = currentUserProfile.username || currentUser.displayName || 'Player';
-            const avatar = currentUserProfile.avatarBase64 || DEFAULT_AVATAR;
-            const nav = document.getElementById('navActions');
-            const adminButton = isUserAdmin() ? '<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>' : '';
-            nav.innerHTML = `<div class="user-chip"><img src="${escapeHtml(avatar)}" alt="Avatar"><span>${escapeHtml(name)}</span></div>
-                <button class="btn btn-cyan" onclick="openOwnProfile()">My Profile</button>
-                <button class="btn" onclick="openEditProfileModal()">Edit Profile</button>
-                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Approved Levels</button>
-                <button class="btn btn-green" onclick="openSubmissionModal()">+ Submit Record</button>
-                <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>${adminButton}`;
+            try {
+                const snap = await db.collection('users').doc(currentUser.uid).get();
+                if (snap.exists) currentUserProfile = snap.data();
+            } catch (err) {
+                console.warn('Could not refresh profile from Firestore:', err);
+            }
+            renderLoggedInNav();
         }
 
         async function handleUpdateCredentials(e) {
