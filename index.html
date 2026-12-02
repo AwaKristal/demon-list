@@ -371,6 +371,11 @@
         }
         .completion-badge { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: rgba(0, 240, 255, 0.14); color: var(--accent-cyan); }
         .passed-mark { display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:4px 9px; border-radius:999px; background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.38); color:#34d399; font-size:.72rem; font-weight:800; }
+        .progress-mark { display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:4px 9px; border-radius:999px; background:rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.38); color:#c4b5fd; font-size:.72rem; font-weight:800; }
+        .card-progress { display:flex; align-items:center; gap:10px; max-width:390px; margin-top:8px; }
+        .card-progress-track { flex:1; height:8px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.06); overflow:hidden; }
+        .card-progress-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent-cyan),var(--accent-purple)); box-shadow:0 0 10px rgba(0,240,255,.35); }
+        .card-progress-label { font-size:.72rem; font-weight:800; color:var(--accent-cyan); white-space:nowrap; }
         .completion-name { font-weight: 700; color: #f8fafc; }
 
         .avatar-preview {
@@ -513,7 +518,7 @@
 
     <!-- Banner de verificación de correo -->
     <div class="status-banner" id="unverifiedBanner">
-        <span id="unverifiedBannerText">⚠️ Your email is not verified yet. Check your inbox or spam folder before signing in or submitting records.</span>
+        <span id="unverifiedBannerText">Your email is not verified yet. Check your inbox or spam folder before signing in or submitting records.</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-gold" onclick="resendVerificationEmail()">Resend Email</button>
             <button class="btn btn-cyan" onclick="refreshVerificationStatus()">I've Verified It</button>
@@ -522,9 +527,9 @@
 
     <!-- Selector de Vista Principal -->
     <div class="view-tabs">
-        <button class="tab-btn active" id="viewListBtn" onclick="switchMainView('list')">📋 Demon List</button>
-        <button class="tab-btn" id="viewLbBtn" onclick="switchMainView('leaderboards')">🏆 Leaderboards</button>
-        <button class="tab-btn" id="viewUsersBtn" onclick="switchMainView('users')">👥 Players</button>
+        <button class="tab-btn active" id="viewListBtn" onclick="switchMainView('list')">Demon List</button>
+        <button class="tab-btn" id="viewLbBtn" onclick="switchMainView('leaderboards')">Leaderboards</button>
+        <button class="tab-btn" id="viewUsersBtn" onclick="switchMainView('users')">Players</button>
     </div>
 
     <!-- ==================== VISTA 1: DEMON LIST ==================== -->
@@ -571,13 +576,13 @@
     <div id="leaderboardsView" style="display:none; width:100%; justify-content:center;">
         <div class="leaderboards-grid">
             <div class="lb-card">
-                <div class="lb-title"><span>🥇 Most Levels Completed</span></div>
+                <div class="lb-title"><span>Most Levels Completed</span></div>
                 <p style="font-size:0.8rem; color:var(--text-secondary);">Total number of approved level victors.</p>
                 <div id="lbMostLevels"></div>
             </div>
 
             <div class="lb-card">
-                <div class="lb-title"><span style="color:var(--accent-pink);">🔥 Hardest Levels (Points)</span></div>
+                <div class="lb-title"><span style="color:var(--accent-pink);">Hardest Levels (Points)</span></div>
                 <p style="font-size:0.8rem; color:var(--text-secondary);">Based on the points assigned to each level. Updating a level's points updates player totals automatically.</p>
                 <div id="lbHardest"></div>
             </div>
@@ -606,12 +611,12 @@
                     <div class="modal-verifier-name" id="modalLevelPoints">0 pts</div>
                 </div>
                 <div class="modal-section-box modal-verifier-box">
-                    <div class="modal-section-label">★ Verifier</div>
+                    <div class="modal-section-label">Verifier</div>
                     <div class="modal-verifier-name" id="modalVerifier"></div>
                 </div>
 
                 <div class="modal-section-box">
-                    <div class="modal-section-label">🏆 Victors</div>
+                    <div class="modal-section-label">Victors</div>
                     <div id="modalVictors"></div>
                 </div>
             </div>
@@ -636,7 +641,7 @@
                     <input id="actionPromptInput" class="form-input" type="password" style="padding-right:48px;" autocomplete="off">
                     <button type="button" id="actionPromptEye" class="btn" aria-label="Show password" title="Show password"
                         style="position:absolute;right:5px;top:5px;padding:6px 9px;min-width:36px;"
-                        onclick="toggleActionPromptPassword()">◉</button>
+                        onclick="toggleActionPromptPassword()">Show</button>
                 </div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;">
                     <button class="btn" type="button" onclick="resolveActionPrompt(null)">Cancel</button>
@@ -779,7 +784,7 @@
         <div class="modal-card" style="max-width: 500px;">
             <button class="modal-close" type="button" onclick="closeModal('approvedLevelsModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title">🏅 Approved Levels</h2>
+                <h2 class="modal-title">Approved Levels</h2>
                 <p style="font-size:0.85rem; color:var(--text-secondary);">Levels you've completed and the administrator has approved.</p>
                 <div id="approvedLevelsList" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
@@ -858,14 +863,14 @@
         <div class="modal-card wide">
             <button class="modal-close" type="button" onclick="closeModal('adminModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title" style="color:#ff5c93;">⚡ Admin Panel</h2>
+                <h2 class="modal-title" style="color:#ff5c93;">Admin Panel</h2>
 
                 <div class="tabs-bar">
                     <button type="button" class="tab-btn active" id="adminTabAddBtn" onclick="switchAdminTab('add')">+ Add Level</button>
-                    <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">✏️ Edit / Delete Levels</button>
-                    <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">📥 Submissions (<span id="subsCountBadge">0</span>)</button>
-                    <button type="button" class="tab-btn" id="adminTabMuteBtn" onclick="switchAdminTab('mute')">🔇 Submit Mutes</button>
-                    <button type="button" class="tab-btn" id="adminTabProgressBtn" onclick="switchAdminTab('progress')">📊 Player Progress</button>
+                    <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">Edit / Delete Levels</button>
+                    <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">Submissions (<span id="subsCountBadge">0</span>)</button>
+                    <button type="button" class="tab-btn" id="adminTabMuteBtn" onclick="switchAdminTab('mute')">Submit Mutes</button>
+                    <button type="button" class="tab-btn" id="adminTabProgressBtn" onclick="switchAdminTab('progress')">Player Progress</button>
                 </div>
 
                 <!-- Añadir nivel -->
@@ -1033,7 +1038,7 @@
                 <div id="adminSubsSection" style="display:none; flex-direction:column; gap:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span style="font-size:0.84rem; color:var(--text-secondary);">Player Submissions</span>
-                        <button type="button" class="btn btn-pink" onclick="deleteAllSubmissions()">🗑️ Delete All</button>
+                        <button type="button" class="btn btn-pink" onclick="deleteAllSubmissions()">Delete All</button>
                     </div>
                     <div id="adminSubmissionsList" style="display:flex; flex-direction:column; gap:12px; max-height:400px; overflow-y:auto;"></div>
                 </div>
@@ -1064,6 +1069,7 @@
 
         let currentUser = null;
         let currentUserProfile = null;
+        let ownProfileUnsub = null;
         let levelsData = [];
         let submissionsData = [];
         let usersData = [];
@@ -1078,8 +1084,8 @@
         let toastTimer = null;
         function showToast(msg, type) {
             const toast = document.getElementById('toast');
-            const clean = String(msg || '').replace(/^[✅❌⚠️🗑️📧🔐📋🏆]+\\s*/, '');
-            const kind = type || (/❌|incorrect|denegado|error/i.test(msg) ? 'error' : /⚠️|debes|obligatorio|espera|supera/i.test(msg) ? 'warning' : /📧|📋|ℹ️/i.test(msg) ? 'info' : 'success');
+            const clean = String(msg || '');
+            const kind = type || (/incorrect|denegado|error/i.test(clean) ? 'error' : /debes|obligatorio|espera|supera/i.test(clean) ? 'warning' : 'success');
             toast.textContent = clean;
             toast.className = 'toast toast-' + kind;
             requestAnimationFrame(() => toast.classList.add('show'));
@@ -1094,7 +1100,7 @@
             const field = document.getElementById('actionPromptInput');
             document.getElementById('actionPromptInputWrap').style.display = input ? 'block' : 'none';
             field.type = 'password';
-            document.getElementById('actionPromptEye').textContent = '◉';
+            document.getElementById('actionPromptEye').textContent = 'Show';
             field.value = '';
             field.placeholder = placeholder;
             field.autocomplete = 'new-password';
@@ -1110,7 +1116,7 @@
             const eye = document.getElementById('actionPromptEye');
             const reveal = field.type === 'password';
             field.type = reveal ? 'text' : 'password';
-            eye.textContent = reveal ? '◎' : '◉';
+            eye.textContent = reveal ? 'Hide' : 'Show';
             eye.title = reveal ? 'Hide password' : 'Show password';
             eye.setAttribute('aria-label', eye.title);
         }
@@ -1252,7 +1258,7 @@
             if (authMode === 'register' && window.grecaptcha && recaptchaWidgetId !== null) {
                 const token = grecaptcha.getResponse(recaptchaWidgetId);
                 if (!token) {
-                    showToast("⚠️ Complete the reCAPTCHA first.");
+                    showToast("Complete the reCAPTCHA first.", 'warning');
                     return;
                 }
             }
@@ -1279,7 +1285,7 @@
                 await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
                 if (authMode === 'register') {
                     if (!usernameInput) {
-                        showToast("⚠️ Enter your username.");
+                        showToast("Enter your username.", 'warning');
                         authSubmitting = false;
                         return;
                     }
@@ -1345,7 +1351,7 @@
                     'auth/user-disabled': 'This account has been disabled.',
                     'auth/credential-too-old': 'Please sign in again and retry.'
                 };
-                showToast("❌ " + (authMessages[err.code] || err.message || 'Could not authenticate.'));
+                showToast(authMessages[err.code] || err.message || 'Could not authenticate.', 'error');
             } finally {
                 authSubmitting = false;
                 if (window.grecaptcha && recaptchaWidgetId !== null) {
@@ -1367,7 +1373,7 @@
             }
             try {
                 await currentUser.sendEmailVerification();
-                showToast("📧 Verification email resent.");
+                showToast("Verification email resent.", 'info');
             } catch (err) {
                 showToast("Please wait a moment before resending.");
             }
@@ -1382,15 +1388,16 @@
             currentUser = auth.currentUser;
             if (currentUser.emailVerified) {
                 document.getElementById('unverifiedBanner').style.display = 'none';
-                showToast("✅ Email verified!");
+                showToast("Email verified!", 'success');
             } else {
-                showToast("⚠️ Your email is not verified yet.");
+                showToast("Your email is not verified yet.", 'warning');
             }
         }
 
         auth.onAuthStateChanged(async (user) => {
             currentUser = user || null;
             const banner = document.getElementById('unverifiedBanner');
+            if (typeof ownProfileUnsub === 'function') { ownProfileUnsub(); ownProfileUnsub = null; }
             if (!user) {
                 currentUserProfile = null;
                 banner.style.display = 'none';
@@ -1432,6 +1439,15 @@
             renderLoggedInNav();
             updateHeroStats();
             renderDemonList();
+
+            // Live-sync the player's own document so level progress and "Level Beaten"
+            // always show on the main list cards, without needing to open a level.
+            ownProfileUnsub = db.collection('users').doc(user.uid).onSnapshot((ownSnap) => {
+                if (!ownSnap.exists || !currentUser || currentUser.uid !== user.uid) return;
+                currentUserProfile = { ...(currentUserProfile || {}), ...ownSnap.data() };
+                renderDemonList();
+                updateHeroStats();
+            }, (err) => console.warn('Could not sync own profile:', err));
         });
 
         function renderLoggedInNav() {
@@ -1454,7 +1470,7 @@
                 <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>
             `;
             if (isUserAdmin()) {
-                html += `<button class="btn btn-pink" onclick="openAdminModalWithKey()">⚡ Admin</button>`;
+                html += `<button class="btn btn-pink" onclick="openAdminModalWithKey()">Admin</button>`;
                 listenSubmissions();
             }
             document.getElementById('navActions').innerHTML = html;
@@ -1595,6 +1611,7 @@
                 console.warn('Could not refresh profile from Firestore:', err);
             }
             renderLoggedInNav();
+            renderDemonList();
         }
 
         async function handleUpdateCredentials(e) {
@@ -1626,7 +1643,7 @@
                 document.getElementById('credNewEmail').value = "";
                 document.getElementById('credNewPassword').value = "";
             } catch (err) {
-                showToast("❌ " + err.message);
+                showToast(err.message, 'error');
             }
         }
 
@@ -1674,7 +1691,7 @@
         // Admin password de Admin guardada en users/{uid} en cada acción admin
         async function verifyAdminSecretKey() {
             if (!isUserAdmin()) {
-                showToast("❌ Access denied.");
+                showToast("Access denied.", 'error');
                 return false;
             }
 
@@ -1692,13 +1709,13 @@
                     accept: 'Save Password'
                 });
                 if (!created || !created.trim()) {
-                    showToast("⚠️ Action cancelled: you must create an admin password.");
+                    showToast("Action cancelled: you must create an admin password.", 'warning');
                     return false;
                 }
                 savedKey = created.trim();
                 await userDocRef.set({ secretPassword: savedKey }, { merge: true });
                 currentUserProfile = { ...(currentUserProfile || {}), secretPassword: savedKey };
-                showToast("✅ Admin password saved.");
+                showToast("Admin password saved.", 'success');
                 return true;
             }
 
@@ -1713,7 +1730,7 @@
                 return true;
             }
             if (entered !== null) {
-                showToast("❌ Incorrect admin password.");
+                showToast("Incorrect admin password.", 'error');
             }
             return false;
         }
@@ -1742,6 +1759,42 @@
             return labels[value] || value || 'Published by';
         }
 
+        function normalizeLevelTitle(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function getUserLevelPercentage(level, profile) {
+            if (!level || !profile) return 0;
+            const titleKey = normalizeLevelTitle(level.title);
+            const records = Array.isArray(profile.levelRecords) ? profile.levelRecords : [];
+            const passed = Array.isArray(profile.passedLevels) ? profile.passedLevels : [];
+            let percentage = passed.some(name => normalizeLevelTitle(name) === titleKey) ? 100 : 0;
+            records.forEach(record => {
+                if (!record) return;
+                const matches = (level.id && record.levelId === level.id) ||
+                    (titleKey && normalizeLevelTitle(record.levelTitle) === titleKey);
+                if (matches) {
+                    percentage = Math.max(percentage, Math.max(0, Math.min(100, Number(record.percentage) || 0)));
+                }
+            });
+            return percentage;
+        }
+
+        function getBeatenLevelCount(profile) {
+            if (!profile) return 0;
+            const keys = new Set();
+            (Array.isArray(profile.passedLevels) ? profile.passedLevels : []).forEach(name => {
+                const key = normalizeLevelTitle(name);
+                if (key) keys.add(key);
+            });
+            (Array.isArray(profile.levelRecords) ? profile.levelRecords : []).forEach(record => {
+                if (!record || Number(record.percentage) < 100) return;
+                const key = normalizeLevelTitle(record.levelTitle) || String(record.levelId || '').trim();
+                if (key) keys.add(key);
+            });
+            return keys.size;
+        }
+
         function renderDemonList() {
             const container = document.getElementById('demonList');
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -1768,9 +1821,18 @@
                 else if (rank === 3) { rankClass = 'rank-3'; badge = `<span class="tier-tag">TOP 3</span>`; }
                 else if (rank <= 10) { rankClass = 'rank-top10'; }
 
-                const passedNames = currentUserProfile && Array.isArray(currentUserProfile.passedLevels) ? currentUserProfile.passedLevels : [];
-                const userPassedLevel = !!currentUser && passedNames.some(name => String(name).trim().toLowerCase() === String(level.title || '').trim().toLowerCase());
-                const passedMarkHtml = userPassedLevel ? `<span class="passed-mark">✓ Level Beaten</span>` : '';
+                const userPercentage = getUserLevelPercentage(level, currentUserProfile);
+                let statusHtml = '';
+                if (userPercentage >= 100) {
+                    statusHtml = `<span class="passed-mark">✓ Level Beaten</span>`;
+                } else if (userPercentage > 0) {
+                    statusHtml = `
+                        <span class="progress-mark">${userPercentage}% Progress</span>
+                        <div class="card-progress" aria-label="Level progress ${userPercentage}%">
+                            <div class="card-progress-track"><div class="card-progress-fill" style="width:${userPercentage}%"></div></div>
+                            <span class="card-progress-label">${userPercentage}%</span>
+                        </div>`;
+                }
 
                 const card = document.createElement('div');
                 card.className = `level-card ${rankClass}`;
@@ -1788,7 +1850,7 @@
                             </div>
                             ${badge}
                         </div>
-                        ${passedMarkHtml}
+                        ${statusHtml}
                         <div class="details-grid">
                             <div class="meta-chip">
                                 <span class="meta-label">Points</span>
@@ -2280,7 +2342,7 @@
                 return;
             }
             if (!currentUser.emailVerified) {
-                showToast("⚠️ Verify your email before submitting records.");
+                showToast("Verify your email before submitting records.", 'warning');
                 return;
             }
             document.getElementById('subPlayerName').value =
@@ -2352,7 +2414,7 @@
             let imageBase64 = "";
             if (file) {
                 if (file.size > 1024 * 1024) {
-                    showToast("⚠️ The image exceeds 1 MB.");
+                    showToast("The image exceeds 1 MB.", 'warning');
                     return;
                 }
                 imageBase64 = await fileToBase64(file);
@@ -2397,7 +2459,7 @@
             }
 
             await db.collection('submissions').add(payload);
-            showToast("✅ Submission sent.");
+            showToast("Submission sent.", 'success');
             document.getElementById('submissionForm').reset();
             toggleSubmissionFields();
             closeModal('submitRecordModal');
@@ -2449,7 +2511,7 @@
                         ${sub.imageBase64 ? `<img src="${sub.imageBase64}" class="submission-img" alt="Captura">` : ''}
                         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
                             ${actionBtn}
-                            <button type="button" class="btn btn-pink" onclick="deleteSingleSubmission('${sub.id}')">🗑️ Delete</button>
+                            <button type="button" class="btn btn-pink" onclick="deleteSingleSubmission('${sub.id}')">Delete</button>
                         </div>
                     </div>
                 `;
@@ -2532,7 +2594,7 @@
         async function deleteSingleSubmission(subId) {
             if (!(await verifyAdminSecretKey())) return;
             await db.collection('submissions').doc(subId).delete();
-            showToast("🗑️ Submission deleted.");
+            showToast("Submission deleted.", 'success');
         }
 
         async function deleteAllSubmissions() {
@@ -2542,7 +2604,7 @@
             const batch = db.batch();
             submissionsData.forEach(s => batch.delete(db.collection('submissions').doc(s.id)));
             await batch.commit();
-            showToast("🗑️ All submissions deleted.");
+            showToast("All submissions deleted.", 'success');
         }
 
 
