@@ -20,11 +20,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Generate signing keystore
+      - name: Generate keystore and SHA-256
         run: |
           keytool -genkeypair -v \
             -keystore android.keystore \
@@ -35,74 +31,127 @@ jobs:
             -storepass android123 \
             -keypass android123 \
             -dname "CN=Awakristal, OU=Dev, O=Awakristal, L=City, S=State, C=US"
-
-      - name: Extract SHA-256 fingerprint
-        run: |
           keytool -list -v -keystore android.keystore -alias android -storepass android123 | grep "SHA256:"
 
-      - name: Configure Bubblewrap JDK only
+      - name: Create Android TWA Project
         run: |
-          mkdir -p ~/.bubblewrap
-          cat <<EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": ""
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/values
+          curl -sL "https://awakristal.github.io/limon-de-gd/icon.png" -o app/src/main/res/drawable/icon.png
+
+          cat <<EOF > settings.gradle
+          rootProject.name = "LimonDeGD"
+          include ':app'
+          EOF
+
+          cat <<EOF > gradle.properties
+          android.useAndroidX=true
+          EOF
+
+          cat <<EOF > build.gradle
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
           }
           EOF
 
-      - name: Build Signed TWA APK
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: android123
-          BUBBLEWRAP_KEY_PASSWORD: android123
-        run: |
-          npm install -g @bubblewrap/cli
-          mkdir -p twa-build && cd twa-build
-          cat <<EOF > twa-manifest.json
-          {
-            "packageId": "io.github.awakristal.limondegd",
-            "host": "awakristal.github.io",
-            "name": "Limón de GD",
-            "launcherName": "Limón GD",
-            "display": "standalone",
-            "themeColor": "#111111",
-            "navigationColor": "#000000",
-            "navigationColorDark": "#000000",
-            "navigationDividerColor": "#000000",
-            "navigationDividerColorDark": "#000000",
-            "backgroundColor": "#111111",
-            "enableNotifications": false,
-            "startUrl": "/limon-de-gd/",
-            "iconUrl": "https://awakristal.github.io/limon-de-gd/icon.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {
-              "path": "../android.keystore",
-              "alias": "android"
-            },
-            "appVersionCode": 1,
-            "appVersionName": "1.0.0",
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": "https://awakristal.github.io/limon-de-gd/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {
-              "enabled": false
-            },
-            "enableSiteSettingsShortcut": true,
-            "isChromeOSOnly": false,
-            "isMetaQuest": false,
-            "fullScopeUrl": "https://awakristal.github.io/limon-de-gd/",
-            "minSdkVersion": 24,
-            "orientation": "default",
-            "fingerprints": []
+          cat <<EOF > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'io.github.awakristal.limondegd'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "io.github.awakristal.limondegd"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+                  manifestPlaceholders = [
+                      hostName: "awakristal.github.io",
+                      defaultUrl: "https://awakristal.github.io/limon-de-gd/",
+                      launcherName: "Limón GD",
+                      assetStatements: '[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://awakristal.github.io"}}]'
+                  ]
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("../android.keystore")
+                      storePassword "android123"
+                      keyAlias "android"
+                      keyPassword "android123"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          dependencies {
+              implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
           }
           EOF
-          bubblewrap update --skipVersionUpgrade
-          printf "y\n\n" | bubblewrap build
-          find . -name "*.apk"
+
+          cat <<EOF > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">Limón de GD</string>
+              <string name="asset_statements">\${assetStatements}</string>
+          </resources>
+          EOF
+
+          cat <<EOF > app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/icon"
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.Translucent.NoTitleBar">
+                  <meta-data
+                      android:name="asset_statements"
+                      android:value="@string/asset_statements" />
+                  <activity
+                      android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+                      android:exported="true">
+                      <meta-data
+                          android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                          android:value="\${defaultUrl}" />
+                      <meta-data
+                          android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                          android:resource="@android:color/black" />
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                      <intent-filter android:autoVerify="true">
+                          <action android:name="android.intent.action.VIEW"/>
+                          <category android:name="android.intent.category.DEFAULT" />
+                          <category android:name="android.intent.category.BROWSABLE"/>
+                          <data android:scheme="https" android:host="\${hostName}" android:pathPrefix="/limon-de-gd/"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+      - name: Build APK with Gradle
+        run: gradle assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: limon-de-gd-apk
-          path: twa-build/**/*.apk
+          path: app/build/outputs/apk/release/app-release.apk
