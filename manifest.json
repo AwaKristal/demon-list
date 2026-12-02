@@ -1,0 +1,17 @@
+{
+  "name": "Limón de GD",
+  "short_name": "Limón GD",
+  "start_url": "/limon-de-gd/",
+  "scope": "/limon-de-gd/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
