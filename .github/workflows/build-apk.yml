@@ -40,8 +40,9 @@ jobs:
         run: |
           keytool -list -v -keystore android.keystore -alias android -storepass android123 | grep "SHA256:"
 
-      - name: Configure Bubblewrap paths
+      - name: Configure Bubblewrap and accept SDK licenses
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           mkdir -p ~/.bubblewrap
           cat <<EOF > ~/.bubblewrap/config.json
           {
@@ -57,10 +58,47 @@ jobs:
         run: |
           npm install -g @bubblewrap/cli
           mkdir -p twa-build && cd twa-build
-          yes "" | bubblewrap init \
-            --manifest="https://awakristal.github.io/limon-de-gd/manifest.json" \
-            --signingKeyPath="../android.keystore" \
-            --signingKeyAlias="android"
+          cat <<EOF > twa-manifest.json
+          {
+            "packageId": "io.github.awakristal.limondegd",
+            "host": "awakristal.github.io",
+            "name": "Limón de GD",
+            "launcherName": "Limón GD",
+            "display": "standalone",
+            "themeColor": "#111111",
+            "navigationColor": "#000000",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#000000",
+            "navigationDividerColorDark": "#000000",
+            "backgroundColor": "#111111",
+            "enableNotifications": false,
+            "startUrl": "/limon-de-gd/",
+            "iconUrl": "https://awakristal.github.io/limon-de-gd/icon.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "../android.keystore",
+              "alias": "android"
+            },
+            "appVersionCode": 1,
+            "appVersionName": "1.0.0",
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://awakristal.github.io/limon-de-gd/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://awakristal.github.io/limon-de-gd/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": []
+          }
+          EOF
+          bubblewrap update --skipVersionUpgrade
           bubblewrap build
 
       - name: Upload APK
