@@ -40,17 +40,6 @@ jobs:
         run: |
           keytool -list -v -keystore android.keystore -alias android -storepass android123 | grep "SHA256:"
 
-      - name: Configure Bubblewrap and accept SDK licenses
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          mkdir -p ~/.bubblewrap
-          cat <<EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_HOME"
-          }
-          EOF
-
       - name: Build Signed TWA APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: android123
@@ -93,16 +82,17 @@ jobs:
             "isChromeOSOnly": false,
             "isMetaQuest": false,
             "fullScopeUrl": "https://awakristal.github.io/limon-de-gd/",
-            "minSdkVersion": 21,
+            "minSdkVersion": 24,
             "orientation": "default",
             "fingerprints": []
           }
           EOF
-          bubblewrap update --skipVersionUpgrade
-          bubblewrap build
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | bubblewrap build
+          find . -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: limon-de-gd-apk
-          path: twa-build/*.apk
+          path: twa-build/**/*.apk
