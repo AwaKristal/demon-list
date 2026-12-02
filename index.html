@@ -1796,24 +1796,8 @@
                 });
             });
 
-            levelsData.forEach(lvl => {
-                const pos = Number(lvl.rank) || totalLevels;
-                const weight = Math.max(1, totalLevels - pos + 1);
-                const pts = Number.isFinite(Number(lvl.points)) && lvl.points !== undefined && lvl.points !== null ? Math.max(0, Number(lvl.points)) : weight * weight * 10;
-                const raw = (lvl.victors || '').trim();
-                if (raw && raw.toLowerCase() !== 'none' && raw.toLowerCase() !== 'ninguno') {
-                    raw.split(',').forEach(entry => {
-                        const clean = entry.includes(':') ? entry.split(':')[1].trim() : entry.trim();
-                        if (!clean) return;
-                        const existingUser = usersData.find(u => (u.username || '').toLowerCase() === clean.toLowerCase());
-                        if (!existingUser) {
-                            const p = ensurePlayer(clean);
-                            p.count += 1;
-                            p.points += pts;
-                        }
-                    });
-                }
-            });
+            // Leaderboards only include registered accounts with approved completions.
+            // The public `levels.victors` text is descriptive and never grants points.
 
             const list = Object.values(stats).filter(x => x.count > 0);
             if (!list.length) {
@@ -1859,6 +1843,21 @@
 
             const addedLevelTitle = document.getElementById('addTitle').value.trim();
             const pendingSubmissionId = document.getElementById('addSubmissionId').value;
+            let linkedSubmission = null;
+            let linkedAccountRef = null;
+            if (pendingSubmissionId) {
+                linkedSubmission = submissionsData.find(x => x.id === pendingSubmissionId);
+                if (!linkedSubmission || linkedSubmission.type !== 'new_level' || !linkedSubmission.senderUid) {
+                    showToast('This submission is invalid or no longer pending.', 'error');
+                    return;
+                }
+                linkedAccountRef = db.collection('users').doc(linkedSubmission.senderUid);
+                const linkedAccount = await linkedAccountRef.get();
+                if (!linkedAccount.exists) {
+                    showToast('Cannot approve: the submitter account no longer exists.', 'error');
+                    return;
+                }
+            }
             await db.collection('levels').add({
                 rank: parseInt(document.getElementById('addRank').value, 10),
                 title: document.getElementById('addTitle').value.trim(),
@@ -1871,15 +1870,13 @@
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
             if (pendingSubmissionId) {
-                const submitted = submissionsData.find(x => x.id === pendingSubmissionId);
-                if (submitted && submitted.senderUid) {
-                    await db.collection('users').doc(submitted.senderUid).set({
-                        passedLevels: firebase.firestore.FieldValue.arrayUnion(addedLevelTitle)
-                    }, { merge: true });
-                }
+                // Adding the submitted level is the admin's explicit approval.
+                await linkedAccountRef.update({
+                    passedLevels: firebase.firestore.FieldValue.arrayUnion(addedLevelTitle)
+                });
                 await db.collection('submissions').doc(pendingSubmissionId).delete();
                 clearAddSubmissionContext();
-                showToast("Level added and the submitter's completion was approved.");
+                showToast("Level approved and the existing submitter's completion was added to the leaderboard.");
             } else {
                 showToast("Level added.");
             }
@@ -2025,7 +2022,24 @@
             if (!currentUser || !currentUser.emailVerified) return;
 
             const type = document.getElementById('subType').value;
-            const playerName = (currentUserProfile && currentUserProfile.username) || currentUser.displayName || 'Player';
+            // A Firebase login alone is not enough: the public player profile must exist too.
+            let accountSnap;
+            try {
+                accountSnap = await db.collection('users').doc(currentUser.uid).get();
+            } catch (err) {
+                showToast('Could not verify your player account. Please try again.', 'error');
+                return;
+            }
+            if (!accountSnap.exists) {
+                showToast('Your player profile does not exist yet. Please complete account setup first.', 'warning');
+                return;
+            }
+            const accountData = accountSnap.data() || {};
+            const playerName = (accountData.username || (currentUserProfile && currentUserProfile.username) || '').trim();
+            if (!playerName) {
+                showToast('Your account needs a username before submitting.', 'warning');
+                return;
+            }
             const file = document.getElementById('subImageFile').files[0];
 
             let imageBase64 = "";
@@ -2047,6 +2061,7 @@
                 playerName,
                 senderUsername,
                 senderUid: currentUser.uid,
+                status: 'pending',
                 imageBase64,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             };
@@ -2129,25 +2144,47 @@
         async function approveCompletionSubmission(subId) {
             if (!(await verifyAdminSecretKey())) return;
             const sub = submissionsData.find(s => s.id === subId);
-            if (!sub) return;
+            if (!sub || sub.type !== 'completion' || !sub.senderUid) {
+                showToast('This submission is invalid or no longer pending.', 'error');
+                return;
+            }
             const lvl = levelsData.find(l => l.id === sub.levelId);
-            if (!lvl) return;
+            if (!lvl) {
+                showToast('The submitted level no longer exists.', 'error');
+                return;
+            }
+            const accountRef = db.collection('users').doc(sub.senderUid);
+            const accountSnap = await accountRef.get();
+            if (!accountSnap.exists) {
+                showToast('Cannot approve: the submitter account does not exist.', 'error');
+                return;
+            }
+            const accountData = accountSnap.data() || {};
+            const approvedPlayerName = String(accountData.username || '').trim();
+            if (!approvedPlayerName) {
+                showToast('Cannot approve: the registered account has no username.', 'error');
+                return;
+            }
+            if (Array.isArray(accountData.passedLevels) && accountData.passedLevels.includes(lvl.title)) {
+                await db.collection('submissions').doc(subId).delete();
+                showToast('This account already has this approved completion. Duplicate submission removed.', 'warning');
+                return;
+            }
 
             const currentVictors = (lvl.victors || '').trim();
             const updatedVictors = (!currentVictors || (currentVictors.toLowerCase() === 'none' || currentVictors.toLowerCase() === 'ninguno'))
-                ? `First Completion: ${sub.playerName}`
-                : `${currentVictors}, ${sub.playerName}`;
+                ? `First Completion: ${approvedPlayerName}`
+                : `${currentVictors}, ${approvedPlayerName}`;
 
             await db.collection('levels').doc(lvl.id).update({ victors: updatedVictors });
 
-            if (sub.senderUid) {
-                await db.collection('users').doc(sub.senderUid).set({
-                    passedLevels: firebase.firestore.FieldValue.arrayUnion(lvl.title)
-                }, { merge: true });
-            }
+            // This is the only normal completion path that awards leaderboard credit.
+            await accountRef.update({
+                passedLevels: firebase.firestore.FieldValue.arrayUnion(lvl.title)
+            });
 
             await db.collection('submissions').doc(subId).delete();
-            showToast(`Approved: ${sub.playerName} completed ${lvl.title}.`);
+            showToast(`Approved: ${approvedPlayerName} completed ${lvl.title}.`);
         }
 
         function clearAddSubmissionContext() {
