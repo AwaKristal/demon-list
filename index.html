@@ -597,7 +597,7 @@
                         <span class="modal-rank" id="modalRank">#1</span>
                         <h2 class="modal-title" id="modalTitle">Level</h2>
                     </div>
-                    <div id="modalPassedMark" class="passed-mark" style="display:none;">✓ You beat this level</div>
+                    <div id="modalPassedMark" class="passed-mark" style="display:none;">✓ Level Beaten</div>
                     <p class="modal-creator-sub" id="modalCreatorLine"></p>
                 </div>
 
@@ -1739,7 +1739,7 @@
 
                 const passedNames = currentUserProfile && Array.isArray(currentUserProfile.passedLevels) ? currentUserProfile.passedLevels : [];
                 const userPassedLevel = !!currentUser && passedNames.some(name => String(name).trim().toLowerCase() === String(level.title || '').trim().toLowerCase());
-                const passedMarkHtml = userPassedLevel ? `<span class="passed-mark">✓ You beat this level</span>` : '';
+                const passedMarkHtml = userPassedLevel ? `<span class="passed-mark">✓ Level Beaten</span>` : '';
 
                 const card = document.createElement('div');
                 card.className = `level-card ${rankClass}`;
