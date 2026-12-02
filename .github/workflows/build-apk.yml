@@ -40,6 +40,17 @@ jobs:
         run: |
           keytool -list -v -keystore android.keystore -alias android -storepass android123 | grep "SHA256:"
 
+      - name: Configure Bubblewrap paths
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p ~/.bubblewrap
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$SDK_DIR"
+          }
+          EOF
+
       - name: Build Signed TWA APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: android123
@@ -88,7 +99,7 @@ jobs:
           }
           EOF
           bubblewrap update --skipVersionUpgrade
-          bubblewrap build
+          printf "n\n" | bubblewrap build
           find . -name "*.apk"
 
       - name: Upload APK
