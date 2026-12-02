@@ -951,7 +951,7 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="editVictors">Victors</label>
-                                <textarea class="form-textarea" id="editVictors" placeholder="PlayerOne, PlayerTwo" required style="min-height:76px;"></textarea>
+                                <textarea class="form-textarea" id="editVictors" placeholder="PlayerOne, PlayerTwo" style="min-height:76px;"></textarea>
                                 <small style="color:var(--text-secondary);line-height:1.5;">Victors are players who beat the level. Separate names with commas (example: <strong>PlayerOne, PlayerTwo</strong>). Optional badge format: <strong>Badge:PlayerName</strong>. Use <strong>None</strong> when there are no victors.</small>
                             </div>
                         </div>
@@ -1834,7 +1834,7 @@
                 ? new Set(currentUserProfile.passedLevels.filter(name => typeof name === 'string' && name.trim())).size
                 : 0;
             if (completionsLabel) completionsLabel.textContent = currentUser
-                ? 'YOUR APPROVED COMPLETIONS'
+                ? 'YOUR COMPLETIONS'
                 : 'SIGN IN FOR YOUR COMPLETIONS';
             if (completionsEl) completionsEl.textContent = ownCompletions.toLocaleString();
         }
@@ -2122,16 +2122,21 @@
             const oldLevel = levelsData.find(level => level.id === id);
             const oldTitle = oldLevel ? oldLevel.title : '';
             const newTitle = document.getElementById('editTitle').value.trim();
-            await db.collection('levels').doc(id).update({
+            const levelUpdates = {
                 rank: parseInt(document.getElementById('editRank').value, 10),
                 title: newTitle,
                 creatorLabel: document.getElementById('editCreatorLabel').value,
                 creator: document.getElementById('editCreator').value.trim(),
-                verifier: document.getElementById('editVerifier').value.trim(),
+                // Only update verifier if its value was intentionally changed.
                 victors: document.getElementById('editVictors').value.trim() || 'None',
                 img: document.getElementById('editImgUrl').value.trim(),
                 points: Math.max(0, parseInt(document.getElementById('editPoints').value, 10) || 0)
-            });
+            };
+            const editedVerifier = document.getElementById('editVerifier').value.trim();
+            if (!oldLevel || editedVerifier !== (oldLevel.verifier || '').trim()) {
+                levelUpdates.verifier = editedVerifier;
+            }
+            await db.collection('levels').doc(id).update(levelUpdates);
             if (oldTitle && oldTitle !== newTitle) await replacePassedLevelTitle(oldTitle, newTitle);
             showToast("Level updated.");
             document.getElementById('adminEditForm').style.display = 'none';
@@ -2374,8 +2379,10 @@
             document.getElementById('addRank').value = sub.suggestedRank || (levelsData.length + 1);
             document.getElementById('addTitle').value = sub.newLevelName || '';
             document.getElementById('addCreator').value = sub.newLevelCreator || '';
-            document.getElementById('addVerifier').value = sub.playerName || '';
-            document.getElementById('addVictors').value = sub.playerName || 'None';
+            // The completion submitter is a Victor, not the level's verifier.
+            // Leave verifier for the admin to enter independently.
+            document.getElementById('addVerifier').value = '';
+            document.getElementById('addVictors').value = sub.playerName || '';
             document.getElementById('addSubmissionId').value = sub.id;
             document.getElementById('addSubmissionContext').style.display = 'flex';
             document.getElementById('addSubmissionContextText').textContent = `Approving completion for @${sub.senderUsername || sub.playerName || 'Player'}`;
