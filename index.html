@@ -822,7 +822,7 @@
                     <div class="form-group" id="subPercentageGroup">
                         <label class="form-label" for="subPercentage">Your percentage (%)</label>
                         <input type="number" class="form-input" id="subPercentage" min="1" max="99" step="1" value="60" placeholder="60">
-                        <small style="color:var(--text-secondary);">For a full completion, choose “I beat the level (100%)”.</small>
+                        <small style="color:var(--text-secondary);">Approved progress earns points proportional to your percentage. For a full completion, choose “I beat the level (100%)”.</small>
                     </div>
 
                     <div id="subNewLevelFields" style="display:none; flex-direction:column; gap:12px;">
@@ -865,6 +865,7 @@
                     <button type="button" class="tab-btn" id="adminTabEditBtn" onclick="switchAdminTab('edit')">✏️ Edit / Delete Levels</button>
                     <button type="button" class="tab-btn" id="adminTabSubsBtn" onclick="switchAdminTab('subs')">📥 Submissions (<span id="subsCountBadge">0</span>)</button>
                     <button type="button" class="tab-btn" id="adminTabMuteBtn" onclick="switchAdminTab('mute')">🔇 Submit Mutes</button>
+                    <button type="button" class="tab-btn" id="adminTabProgressBtn" onclick="switchAdminTab('progress')">📊 Player Progress</button>
                 </div>
 
                 <!-- Añadir nivel -->
@@ -1012,6 +1013,19 @@
                             <button type="button" class="btn" onclick="refreshMuteStatus()">Refresh status</button>
                         </div>
                         <div id="muteTargetStatus" style="font-size:.9rem;color:var(--text-secondary);">Choose an account to view its restriction status.</div>
+                    </div>
+                </div>
+
+                <!-- Player progress (admin only) -->
+                <div id="adminProgressSection" style="display:none; flex-direction:column; gap:12px;">
+                    <div class="modal-section-box" style="display:flex;flex-direction:column;gap:10px;">
+                        <strong>Player level progress</strong>
+                        <p style="margin:0;color:var(--text-secondary);font-size:.85rem;">View approved level records and completed levels for any player.</p>
+                        <div class="form-group">
+                            <label class="form-label" for="adminProgressTarget">Player account</label>
+                            <select class="form-select" id="adminProgressTarget" onchange="renderAdminPlayerProgress()"></select>
+                        </div>
+                        <div id="adminPlayerProgressList" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
                     </div>
                 </div>
 
@@ -1491,6 +1505,7 @@
             updateHeroStats();
             if (document.getElementById('usersView').style.display === 'flex') renderUsersList();
             if (document.getElementById('adminMuteSection') && document.getElementById('adminMuteSection').style.display === 'flex') populateMuteTargetDropdown();
+            if (document.getElementById('adminProgressSection') && document.getElementById('adminProgressSection').style.display === 'flex') populateAdminProgressDropdown();
         });
 
         // Edit Profile (foto máx 1 MB + usuario + descripción)
@@ -1885,41 +1900,57 @@
             usersData.forEach(u => {
                 const uname = u.username || u.email || 'Player';
                 const passed = Array.isArray(u.passedLevels) ? u.passedLevels : [];
+                const records = Array.isArray(u.levelRecords) ? u.levelRecords : [];
                 const p = ensurePlayer(uname);
+                const passedKeys = new Set(passed.map(title => String(title || '').trim().toLowerCase()));
+
+                // Full completions count as completed levels and award 100% of points.
                 passed.forEach(lvlTitle => {
+                    const key = String(lvlTitle || '').trim().toLowerCase();
                     p.count += 1;
-                    p.points += (levelPointsMap[lvlTitle.trim().toLowerCase()] ?? 25);
+                    p.points += (levelPointsMap[key] ?? 25);
+                });
+
+                // Approved progress records award points proportionally to their percentage.
+                // Skip a record if the level is already in passedLevels to avoid double-awarding.
+                records.forEach(record => {
+                    if (!record) return;
+                    const key = String(record.levelTitle || '').trim().toLowerCase();
+                    if (!key || passedKeys.has(key)) return;
+                    const percentage = Math.max(0, Math.min(100, Number(record.percentage) || 0));
+                    const fullPoints = levelPointsMap[key] ?? 25;
+                    p.points += Math.floor(fullPoints * percentage / 100);
                 });
             });
 
-            // Leaderboards only include registered accounts with approved completions.
-            // The public `levels.victors` text is descriptive and never grants points.
-
-            const list = Object.values(stats).filter(x => x.count > 0);
-            if (!list.length) {
-                mostContainer.innerHTML = `<div class="empty-state">No approved victors yet.</div>`;
-                hardContainer.innerHTML = `<div class="empty-state">No approved victors yet.</div>`;
+            // Public level Victors text never grants points; only registered approved records count.
+            const allPlayers = Object.values(stats);
+            const list = allPlayers.filter(x => x.count > 0);
+            const pointsList = allPlayers.filter(x => x.points > 0);
+            if (!list.length && !pointsList.length) {
+                mostContainer.innerHTML = `<div class="empty-state">No approved records yet.</div>`;
+                hardContainer.innerHTML = `<div class="empty-state">No approved records yet.</div>`;
                 return;
             }
 
             const byMost = [...list].sort((a, b) => b.count - a.count || b.points - a.points).slice(0, 10);
-            const byHardest = [...list].sort((a, b) => b.points - a.points || b.count - a.count).slice(0, 10);
+            const byHardest = [...pointsList].sort((a, b) => b.points - a.points || b.count - a.count).slice(0, 10);
 
-            mostContainer.innerHTML = byMost.map((p, i) => `
+            mostContainer.innerHTML = byMost.length ? byMost.map((p, i) => `
                 <div class="lb-row">
                     <span class="lb-pos">#${i + 1}</span>
                     <span class="lb-player">${escapeHtml(p.name)}</span>
                     <span class="lb-score">${p.count} ${p.count === 1 ? 'level' : 'levels'}</span>
                 </div>
-            `).join('');
+            `).join('') : `<div class="empty-state">No approved victors yet.</div>`;
 
-            hardContainer.innerHTML = byHardest.map((p, i) => `
+            hardContainer.innerHTML = byHardest.length ? byHardest.map((p, i) => `
                 <div class="lb-row">
                     <span class="lb-pos">#${i + 1}</span>
                     <span class="lb-player">${escapeHtml(p.name)}</span>
                     <span class="lb-score">${p.points} pts</span>
                 </div>
-            `).join('');
+            `).join('') : `<div class="empty-state">No progress points yet.</div>`;
         }
 
         // Admin niveles (cada acción pide clave secreta)
@@ -1928,12 +1959,75 @@
             document.getElementById('adminTabEditBtn').classList.toggle('active', tab === 'edit');
             document.getElementById('adminTabSubsBtn').classList.toggle('active', tab === 'subs');
             document.getElementById('adminTabMuteBtn').classList.toggle('active', tab === 'mute');
+            document.getElementById('adminTabProgressBtn').classList.toggle('active', tab === 'progress');
 
             document.getElementById('adminAddLevelForm').style.display = tab === 'add' ? 'flex' : 'none';
             document.getElementById('adminEditSection').style.display = tab === 'edit' ? 'flex' : 'none';
             document.getElementById('adminSubsSection').style.display = tab === 'subs' ? 'flex' : 'none';
             document.getElementById('adminMuteSection').style.display = tab === 'mute' ? 'flex' : 'none';
+            document.getElementById('adminProgressSection').style.display = tab === 'progress' ? 'flex' : 'none';
             if (tab === 'mute') populateMuteTargetDropdown();
+            if (tab === 'progress') populateAdminProgressDropdown();
+        }
+
+        function populateAdminProgressDropdown() {
+            const select = document.getElementById('adminProgressTarget');
+            if (!select) return;
+            const previous = select.value;
+            const targets = usersData.filter(u => u.id);
+            select.innerHTML = targets.map(u =>
+                `<option value="${escapeHtml(u.id)}">@${escapeHtml(u.username || 'Player')} (${escapeHtml(u.id.slice(0,8))})</option>`
+            ).join('');
+            if (targets.some(u => u.id === previous)) select.value = previous;
+            renderAdminPlayerProgress();
+        }
+
+        function renderAdminPlayerProgress() {
+            const select = document.getElementById('adminProgressTarget');
+            const box = document.getElementById('adminPlayerProgressList');
+            if (!select || !box) return;
+            if (!isUserAdmin()) {
+                box.innerHTML = `<div class="empty-state">Administrator access required.</div>`;
+                return;
+            }
+            const player = usersData.find(u => u.id === select.value);
+            if (!player) {
+                box.innerHTML = `<div class="empty-state">No player selected.</div>`;
+                return;
+            }
+
+            const records = Array.isArray(player.levelRecords) ? player.levelRecords : [];
+            const passed = Array.isArray(player.passedLevels) ? player.passedLevels : [];
+            const normalized = name => String(name || '').trim().toLowerCase();
+            const entries = [];
+            records.forEach(record => {
+                if (!record || !record.levelTitle) return;
+                const pct = Math.max(0, Math.min(100, Number(record.percentage) || 0));
+                entries.push({ title: record.levelTitle, percentage: pct });
+            });
+            passed.forEach(name => {
+                if (!entries.some(entry => normalized(entry.title) === normalized(name))) {
+                    entries.push({ title: name, percentage: 100 });
+                }
+            });
+            entries.sort((a, b) => normalized(a.title).localeCompare(normalized(b.title)));
+
+            const completedCount = entries.filter(entry => entry.percentage >= 100).length;
+            const partialCount = entries.filter(entry => entry.percentage > 0 && entry.percentage < 100).length;
+            box.innerHTML = `
+                <div class="modal-section-box" style="display:flex;gap:14px;flex-wrap:wrap;">
+                    <span><strong>@${escapeHtml(player.username || 'Player')}</strong></span>
+                    <span>Beaten: <strong>${completedCount}</strong></span>
+                    <span>Partial records: <strong>${partialCount}</strong></span>
+                    <span>Total records: <strong>${entries.length}</strong></span>
+                </div>
+                ${entries.length ? entries.map(entry => `
+                    <div class="completion-item">
+                        <span class="completion-name">${escapeHtml(entry.title)}</span>
+                        <span class="completion-badge">${entry.percentage >= 100 ? '✓ 100% — Beaten' : `${entry.percentage}%`}</span>
+                    </div>
+                `).join('') : `<div class="empty-state">This player has no approved level records yet.</div>`}
+            `;
         }
 
         function populateMuteTargetDropdown() {
@@ -2507,7 +2601,16 @@
                 pointsByTitle[String(lvl.title || '').trim().toLowerCase()] =
                     (lvl.points !== undefined && lvl.points !== null) ? Math.max(0, Number(lvl.points) || 0) : fallback;
             });
-            const totalPoints = passed.reduce((sum, title) => sum + (pointsByTitle[String(title).trim().toLowerCase()] ?? 25), 0);
+            const passedKeys = new Set(passed.map(title => String(title || '').trim().toLowerCase()));
+            const fullPoints = passed.reduce((sum, title) => sum + (pointsByTitle[String(title).trim().toLowerCase()] ?? 25), 0);
+            const progressPoints = (Array.isArray(profile.levelRecords) ? profile.levelRecords : []).reduce((sum, record) => {
+                if (!record) return sum;
+                const key = String(record.levelTitle || '').trim().toLowerCase();
+                if (!key || passedKeys.has(key)) return sum;
+                const percentage = Math.max(0, Math.min(100, Number(record.percentage) || 0));
+                return sum + Math.floor((pointsByTitle[key] ?? 25) * percentage / 100);
+            }, 0);
+            const totalPoints = fullPoints + progressPoints;
             const isOwn = currentUser && currentUser.uid === uid;
             const accountCreatedAt = profile.createdAt || (isOwn && currentUser && currentUser.metadata && currentUser.metadata.creationTime) || null;
             const accountCreatedText = formatAccountCreatedDate(accountCreatedAt);
