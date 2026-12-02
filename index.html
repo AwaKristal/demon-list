@@ -779,14 +779,14 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL LEVELS APROBADOS ==================== -->
-    <div class="modal-backdrop" id="approvedLevelsModal" aria-hidden="true">
+    <!-- ==================== MODAL LEVELS BEATEN / RECORDS ==================== -->
+    <div class="modal-backdrop" id="playerListModal" aria-hidden="true">
         <div class="modal-card" style="max-width: 500px;">
-            <button class="modal-close" type="button" onclick="closeModal('approvedLevelsModal')">&times;</button>
+            <button class="modal-close" type="button" onclick="closeModal('playerListModal')">&times;</button>
             <div class="modal-body">
-                <h2 class="modal-title">Approved Levels</h2>
-                <p style="font-size:0.85rem; color:var(--text-secondary);">Levels you've completed and the administrator has approved.</p>
-                <div id="approvedLevelsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <h2 class="modal-title" id="playerListTitle">Levels Beaten</h2>
+                <p id="playerListSubtitle" style="font-size:0.85rem; color:var(--text-secondary);"></p>
+                <div id="playerListBody" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
         </div>
     </div>
@@ -1462,10 +1462,11 @@
                     </button>
                     <div class="account-menu" id="accountMenu" role="menu" hidden>
                         <button type="button" role="menuitem" onclick="closeAccountMenu();openOwnProfile()">View Profile</button>
+                        <button type="button" role="menuitem" onclick="closeAccountMenu();openPlayerList(currentUser.uid,'beaten')">Levels Beaten</button>
+                        <button type="button" role="menuitem" onclick="closeAccountMenu();openPlayerList(currentUser.uid,'records')">Records</button>
                         <button type="button" role="menuitem" onclick="closeAccountMenu();openEditProfileModal()">Edit Profile</button>
                     </div>
                 </div>
-                <button class="btn btn-gold" onclick="openApprovedLevelsModal()">Approved Levels</button>
                 <button class="btn btn-green" onclick="openSubmissionModal()">+ Submit Record</button>
                 <button class="btn btn-pink" onclick="logoutUser()">Log Out</button>
             `;
@@ -1647,44 +1648,40 @@
             }
         }
 
-        // Approved completions are private to the currently signed-in account.
-        async function openApprovedLevelsModal() {
-            if (!currentUser) {
-                showToast('Sign in to see your approved completions.', 'warning');
-                openAuthModal('login');
-                return;
-            }
-            const box = document.getElementById('approvedLevelsList');
-            box.innerHTML = `<div class="empty-state">Loading your approved completions...</div>`;
-            openModal('approvedLevelsModal');
+        // Shows a player's Levels Beaten (100%) or Records (<100%) in its own modal.
+        async function openPlayerList(uid, type) {
+            const isBeaten = type === 'beaten';
+            const isOwn = currentUser && currentUser.uid === uid;
+            if (!uid) return;
+            document.getElementById('playerListTitle').textContent = isBeaten ? 'Levels Beaten' : 'Records';
+            document.getElementById('playerListSubtitle').textContent = isBeaten
+                ? (isOwn ? "Levels you've beaten at 100% and the administrator has approved." : 'Levels this player has beaten at 100%.')
+                : (isOwn ? 'Your approved progress records (below 100%).' : "This player's approved progress records (below 100%).");
+            const box = document.getElementById('playerListBody');
+            box.innerHTML = `<div class="empty-state">Loading...</div>`;
+            openModal('playerListModal');
             try {
-                const latestProfile = await db.collection('users').doc(currentUser.uid).get();
-                if (!latestProfile.exists) {
-                    currentUserProfile = { ...(currentUserProfile || {}), passedLevels: [] };
-                } else {
-                    currentUserProfile = { ...(currentUserProfile || {}), ...latestProfile.data() };
+                let profile = usersData.find(u => u.id === uid);
+                if (isOwn || !profile) {
+                    const snap = await db.collection('users').doc(uid).get();
+                    if (snap.exists) {
+                        profile = { id: snap.id, ...snap.data() };
+                        if (isOwn) { currentUserProfile = { ...(currentUserProfile || {}), ...snap.data() }; updateHeroStats(); }
+                    }
                 }
-                const records = Array.isArray(currentUserProfile.levelRecords) ? currentUserProfile.levelRecords : [];
-                const legacyPassed = Array.isArray(currentUserProfile.passedLevels) ? currentUserProfile.passedLevels : [];
-                const combined = [
-                    ...records.map(record => ({ name: record.levelTitle, percentage: Number(record.percentage) || 0 })),
-                    ...legacyPassed.filter(name => !records.some(record => String(record.levelTitle || '').toLowerCase() === String(name).toLowerCase()))
-                        .map(name => ({ name, percentage: 100 }))
-                ];
-                if (!combined.length) {
-                    box.innerHTML = `<div class="empty-state">You don't have any approved records yet.</div>`;
+                const summary = getApprovedSummary(profile);
+                if (isBeaten) {
+                    box.innerHTML = summary.beaten.length
+                        ? summary.beaten.map(n => `<div class="completion-item"><span class="completion-name">${escapeHtml(n)}</span><span class="completion-badge">✓ 100% — Beaten</span></div>`).join('')
+                        : `<div class="empty-state">No levels beaten yet.</div>`;
                 } else {
-                    box.innerHTML = combined.map(record => `
-                        <div class="completion-item">
-                            <span class="completion-name">${escapeHtml(record.name)}</span>
-                            <span class="completion-badge">${record.percentage >= 100 ? '✓ 100% — Beaten' : `${record.percentage}%`}</span>
-                        </div>
-                    `).join('');
+                    box.innerHTML = summary.progress.length
+                        ? summary.progress.map(r => `<div class="completion-item" style="flex-direction:column;align-items:stretch;gap:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><span class="completion-name">${escapeHtml(r.title)}</span><span class="completion-badge">${r.percentage}%</span></div><div class="card-progress" style="max-width:none;margin-top:0;"><div class="card-progress-track"><div class="card-progress-fill" style="width:${r.percentage}%"></div></div></div></div>`).join('')
+                        : `<div class="empty-state">No approved records yet.</div>`;
                 }
-                updateHeroStats();
             } catch (err) {
-                box.innerHTML = `<div class="empty-state">Could not load your approved completions. Please try again.</div>`;
-                showToast('Could not refresh your approved completions.', 'error');
+                box.innerHTML = `<div class="empty-state">Could not load the list. Please try again.</div>`;
+                showToast('Could not load the list.', 'error');
             }
         }
 
@@ -2722,17 +2719,13 @@
                 </div>
                 <div class="modal-section-box">
                     <div class="modal-section-label">Statistics</div>
-                    <div class="profile-stat"><span>Approved levels</span><strong>${summary.beaten.length}</strong></div>
-                    <div class="profile-stat"><span>Approved records</span><strong>${summary.progress.length}</strong></div>
+                    <div class="profile-stat"><span>Levels beaten</span><strong>${summary.beaten.length}</strong></div>
+                    <div class="profile-stat"><span>Records</span><strong>${summary.progress.length}</strong></div>
                     <div class="profile-stat"><span>Total points</span><strong>${totalPoints.toLocaleString()} pts</strong></div>
                 </div>
-                <div class="modal-section-box">
-                    <div class="modal-section-label">Completed Levels</div>
-                    ${summary.beaten.length ? summary.beaten.map(n => `<div class="completion-item"><span class="completion-name">${escapeHtml(n)}</span><span class="completion-badge">Approved</span></div>`).join('') : '<p style="color:var(--text-secondary);">No approved levels yet.</p>'}
-                </div>
-                <div class="modal-section-box">
-                    <div class="modal-section-label">Approved Records</div>
-                    ${summary.progress.length ? summary.progress.map(r => `<div class="completion-item" style="flex-direction:column;align-items:stretch;gap:8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><span class="completion-name">${escapeHtml(r.title)}</span><span class="completion-badge">${r.percentage}%</span></div><div class="card-progress" style="max-width:none;margin-top:0;"><div class="card-progress-track"><div class="card-progress-fill" style="width:${r.percentage}%"></div></div></div></div>`).join('') : '<p style="color:var(--text-secondary);">No approved records yet.</p>'}
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;">
+                    <button class="btn btn-gold" style="flex:1;" onclick="openPlayerList('${escapeHtml(uid)}','beaten')">Levels Beaten (${summary.beaten.length})</button>
+                    <button class="btn btn-cyan" style="flex:1;" onclick="openPlayerList('${escapeHtml(uid)}','records')">Records (${summary.progress.length})</button>
                 </div>
                 ${isOwn ? '<button class="btn btn-cyan" onclick=\'closeModal("publicProfileModal");openEditProfileModal()\'>Edit My Profile</button>' : ''}
             `;
