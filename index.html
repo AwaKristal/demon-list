@@ -1025,10 +1025,10 @@
                 <div id="adminProgressSection" style="display:none; flex-direction:column; gap:12px;">
                     <div class="modal-section-box" style="display:flex;flex-direction:column;gap:10px;">
                         <strong>Player level progress</strong>
-                        <p style="margin:0;color:var(--text-secondary);font-size:.85rem;">View approved level records and completed levels for any player.</p>
+                        <p style="margin:0;color:var(--text-secondary);font-size:.85rem;">Choose a player, then switch between their Levels Beaten and Records.</p>
                         <div class="form-group">
                             <label class="form-label" for="adminProgressTarget">Player account</label>
-                            <select class="form-select" id="adminProgressTarget" onchange="renderAdminPlayerProgress()"></select>
+                            <select class="form-select" id="adminProgressTarget" onchange="adminProgressTab='';renderAdminPlayerProgress()"></select>
                         </div>
                         <div id="adminPlayerProgressList" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
                     </div>
@@ -2059,6 +2059,12 @@
             renderAdminPlayerProgress();
         }
 
+        let adminProgressTab = '';
+        function setAdminProgressTab(tab) {
+            adminProgressTab = (adminProgressTab === tab) ? '' : tab;
+            renderAdminPlayerProgress();
+        }
+
         function renderAdminPlayerProgress() {
             const select = document.getElementById('adminProgressTarget');
             const box = document.getElementById('adminPlayerProgressList');
@@ -2073,37 +2079,59 @@
                 return;
             }
 
+            const normalized = name => String(name || '').trim().toLowerCase();
             const records = Array.isArray(player.levelRecords) ? player.levelRecords : [];
             const passed = Array.isArray(player.passedLevels) ? player.passedLevels : [];
-            const normalized = name => String(name || '').trim().toLowerCase();
-            const entries = [];
+
+            // Levels Beaten = legacy passedLevels + any 100% record (no duplicates).
+            const beatenMap = new Map();
+            passed.forEach(name => { const t = String(name || '').trim(); if (t) beatenMap.set(normalized(t), t); });
+            // Records = best percentage below 100% per level, exactly as stored on the account.
+            const partialMap = new Map();
             records.forEach(record => {
-                if (!record || !record.levelTitle) return;
+                if (!record) return;
+                let title = String(record.levelTitle || '').trim();
+                if (!title && record.levelId) {
+                    const lvl = levelsData.find(l => l.id === record.levelId);
+                    title = lvl ? String(lvl.title || '').trim() : '';
+                }
+                if (!title) title = 'Unknown level';
+                const key = normalized(title);
                 const pct = Math.max(0, Math.min(100, Number(record.percentage) || 0));
-                entries.push({ title: record.levelTitle, percentage: pct });
-            });
-            passed.forEach(name => {
-                if (!entries.some(entry => normalized(entry.title) === normalized(name))) {
-                    entries.push({ title: name, percentage: 100 });
+                if (pct >= 100) { beatenMap.set(key, beatenMap.get(key) || title); return; }
+                if (pct > 0 && (!partialMap.has(key) || partialMap.get(key).percentage < pct)) {
+                    partialMap.set(key, { title, percentage: pct });
                 }
             });
-            entries.sort((a, b) => normalized(a.title).localeCompare(normalized(b.title)));
+            const beaten = [...beatenMap.values()].sort((a, b) => a.localeCompare(b));
+            const partial = [...partialMap.values()].sort((a, b) => b.percentage - a.percentage);
 
-            const completedCount = entries.filter(entry => entry.percentage >= 100).length;
-            const partialCount = entries.filter(entry => entry.percentage > 0 && entry.percentage < 100).length;
-            box.innerHTML = `
-                <div class="modal-section-box" style="display:flex;gap:14px;flex-wrap:wrap;">
-                    <span><strong>@${escapeHtml(player.username || 'Player')}</strong></span>
-                    <span>Beaten: <strong>${completedCount}</strong></span>
-                    <span>Partial records: <strong>${partialCount}</strong></span>
-                    <span>Total records: <strong>${entries.length}</strong></span>
-                </div>
-                ${entries.length ? entries.map(entry => `
+            const showBeaten = adminProgressTab === 'beaten';
+            const showRecords = adminProgressTab === 'records';
+            const listHtml = !adminProgressTab
+                ? `<div class="empty-state">Choose Levels Beaten or Records to see this player's list.</div>`
+                : showBeaten
+                ? (beaten.length ? beaten.map(n => `
                     <div class="completion-item">
-                        <span class="completion-name">${escapeHtml(entry.title)}</span>
-                        <span class="completion-badge">${entry.percentage >= 100 ? '✓ 100% — Beaten' : `${entry.percentage}%`}</span>
-                    </div>
-                `).join('') : `<div class="empty-state">This player has no approved level records yet.</div>`}
+                        <span class="completion-name">${escapeHtml(n)}</span>
+                        <span class="completion-badge">✓ 100% — Beaten</span>
+                    </div>`).join('') : `<div class="empty-state">This player has no beaten levels yet.</div>`)
+                : (partial.length ? partial.map(r => `
+                    <div class="completion-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                            <span class="completion-name">${escapeHtml(r.title)}</span>
+                            <span class="completion-badge">${r.percentage}%</span>
+                        </div>
+                        <div class="card-progress" style="max-width:none;margin-top:0;"><div class="card-progress-track"><div class="card-progress-fill" style="width:${r.percentage}%"></div></div></div>
+                    </div>`).join('') : `<div class="empty-state">This player has no percentage records yet.</div>`);
+
+            box.innerHTML = `
+                <div style="font-weight:700;">@${escapeHtml(player.username || 'Player')}</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="btn ${showBeaten ? 'btn-gold' : ''}" style="flex:1;" onclick="setAdminProgressTab('beaten')">Levels Beaten (${beaten.length})</button>
+                    <button type="button" class="btn ${showRecords ? 'btn-cyan' : ''}" style="flex:1;" onclick="setAdminProgressTab('records')">Records (${partial.length})</button>
+                </div>
+                ${listHtml}
             `;
         }
 
