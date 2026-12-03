@@ -896,19 +896,9 @@
                         </div>
                     </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Label</label>
-                            <select class="form-select" id="addCreatorLabel">
-                                <option value="Published by">Published by</option>
-                                <option value="Uploaded by">Uploaded by</option>
-                                <option value="Created by">Created by</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Level Publisher</label>
-                            <input type="text" class="form-input" id="addCreator" required placeholder="">
-                        </div>
+                    <div class="form-group">
+                        <label class="form-label">Published by</label>
+                        <input type="text" class="form-input" id="addCreator" required placeholder="Publisher name">
                     </div>
 
                     <div class="form-row">
@@ -953,19 +943,9 @@
                                 <input type="text" class="form-input" id="editTitle" required>
                             </div>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label class="form-label">Label</label>
-                                <select class="form-select" id="editCreatorLabel">
-                                    <option value="Published by">Published by</option>
-                                    <option value="Uploaded by">Uploaded by</option>
-                                    <option value="Created by">Created by</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Published by</label>
-                                <input type="text" class="form-input" id="editCreator" required>
-                            </div>
+                        <div class="form-group">
+                            <label class="form-label">Published by</label>
+                            <input type="text" class="form-input" id="editCreator" required>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
@@ -1830,9 +1810,8 @@
             renderLeaderboards();
         });
 
-        function displayCreatorLabel(value) {
-            const labels = { 'Publicado por': 'Published by', 'Subido por': 'Uploaded by', 'Creado por': 'Created by' };
-            return labels[value] || value || 'Published by';
+        function displayCreatorLabel() {
+            return 'Published by';
         }
 
         function normalizeLevelTitle(value) {
@@ -2346,7 +2325,7 @@
             const newLevelData = {
                 rank: requestedRank,
                 title: addedLevelTitle,
-                creatorLabel: document.getElementById('addCreatorLabel').value,
+                creatorLabel: 'Published by',
                 creator: document.getElementById('addCreator').value.trim(),
                 verifier: document.getElementById('addVerifier').value.trim(),
                 victors: document.getElementById('addVictors').value.trim() || 'None',
@@ -2412,7 +2391,6 @@
             document.getElementById('editLevelDocId').value = lvl.id;
             document.getElementById('editRank').value = lvl.rank;
             document.getElementById('editTitle').value = lvl.title;
-            document.getElementById('editCreatorLabel').value = displayCreatorLabel(lvl.creatorLabel);
             document.getElementById('editCreator').value = lvl.creator;
             document.getElementById('editVerifier').value = lvl.verifier;
             document.getElementById('editVictors').value = lvl.victors || 'None';
@@ -2463,7 +2441,7 @@
             const levelUpdates = {
                 rank: parseInt(document.getElementById('editRank').value, 10),
                 title: newTitle,
-                creatorLabel: document.getElementById('editCreatorLabel').value,
+                creatorLabel: 'Published by',
                 creator: document.getElementById('editCreator').value.trim(),
                 // Only update verifier if its value was intentionally changed.
                 victors: document.getElementById('editVictors').value.trim() || 'None',
