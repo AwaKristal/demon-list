@@ -703,6 +703,11 @@
                         >
                     </div>
 
+                    <div id="loginRecoveryActions" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:-3px;">
+                        <button type="button" class="btn btn-gold" onclick="sendPasswordResetFromLogin()">Reset Password</button>
+                        <button type="button" class="btn" onclick="resendVerificationFromLogin()">Resend Email Verification</button>
+                    </div>
+
                     <div id="registerExtras" style="display:none; flex-direction:column; gap:12px;">
                         <div class="form-group">
                             <label class="form-label" for="signupAvatarFile">Profile Picture (optional, max 1 MB)</label>
@@ -1192,6 +1197,7 @@
             document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
             document.getElementById('usernameGroup').style.display = mode === 'register' ? 'flex' : 'none';
             document.getElementById('registerExtras').style.display = mode === 'register' ? 'flex' : 'none';
+            document.getElementById('loginRecoveryActions').style.display = mode === 'login' ? 'flex' : 'none';
             document.getElementById('authUsername').value = '';
             document.getElementById('authEmail').value = '';
             document.getElementById('authPassword').value = '';
@@ -1356,6 +1362,79 @@
                 authSubmitting = false;
                 if (window.grecaptcha && recaptchaWidgetId !== null) {
                     try { grecaptcha.reset(recaptchaWidgetId); } catch (e) {}
+                }
+            }
+        }
+
+        function getLoginEmailOrWarn() {
+            const email = document.getElementById('authEmail').value.trim();
+            if (!email) {
+                showToast('Enter your Firebase account email first.', 'warning');
+                document.getElementById('authEmail').focus();
+                return '';
+            }
+            return email;
+        }
+
+        async function sendPasswordResetFromLogin() {
+            const email = getLoginEmailOrWarn();
+            if (!email) return;
+            try {
+                await auth.sendPasswordResetEmail(email);
+                showToast('Password reset email sent. Check your inbox and spam folder.', 'info');
+            } catch (err) {
+                const messages = {
+                    'auth/invalid-email': 'That email address is not valid.',
+                    'auth/user-not-found': 'No Firebase account was found with that email.',
+                    'auth/too-many-requests': 'Too many attempts. Please wait before trying again.',
+                    'auth/network-request-failed': 'Network error. Check your connection and try again.'
+                };
+                showToast(messages[err.code] || err.message || 'Could not send the password reset email.', 'error');
+            }
+        }
+
+        async function resendVerificationFromLogin() {
+            const email = getLoginEmailOrWarn();
+            if (!email) return;
+
+            // Firebase requires an authenticated user to send a verification email.
+            // If not signed in, use the credentials in this form temporarily.
+            let verificationUser = currentUser;
+            let temporarySignIn = false;
+            try {
+                if (!verificationUser || verificationUser.email.toLowerCase() !== email.toLowerCase()) {
+                    const password = document.getElementById('authPassword').value;
+                    if (!password) {
+                        showToast('Enter your password too. Firebase needs it to identify the account securely.', 'warning');
+                        document.getElementById('authPassword').focus();
+                        return;
+                    }
+                    const credential = await auth.signInWithEmailAndPassword(email, password);
+                    verificationUser = credential.user;
+                    temporarySignIn = true;
+                }
+
+                await verificationUser.reload();
+                verificationUser = auth.currentUser || verificationUser;
+                if (verificationUser.emailVerified) {
+                    showToast('This email is already verified.', 'info');
+                    return;
+                }
+                await verificationUser.sendEmailVerification();
+                showToast('Verification email sent. Check your inbox and spam folder.', 'info');
+            } catch (err) {
+                const messages = {
+                    'auth/invalid-email': 'That email address is not valid.',
+                    'auth/user-not-found': 'No Firebase account was found with that email.',
+                    'auth/wrong-password': 'Incorrect email or password.',
+                    'auth/invalid-credential': 'Incorrect email or password.',
+                    'auth/too-many-requests': 'Too many attempts. Please wait before trying again.',
+                    'auth/network-request-failed': 'Network error. Check your connection and try again.'
+                };
+                showToast(messages[err.code] || err.message || 'Could not resend the verification email.', 'error');
+            } finally {
+                if (temporarySignIn) {
+                    try { await auth.signOut(); } catch (signOutError) { console.warn('Temporary sign-out failed:', signOutError); }
                 }
             }
         }
@@ -2230,7 +2309,23 @@
             if (!(await verifyAdminSecretKey())) return;
 
             const addedLevelTitle = document.getElementById('addTitle').value.trim();
+            const requestedRank = Number.parseInt(document.getElementById('addRank').value, 10);
             const pendingSubmissionId = document.getElementById('addSubmissionId').value;
+
+            if (!addedLevelTitle || !Number.isInteger(requestedRank) || requestedRank < 1) {
+                showToast('Enter a valid level name and rank (1 or higher).', 'warning');
+                return;
+            }
+
+            // Treat the entered rank as an insertion position: old #R and lower
+            // entries move down one place, so ranks never collide.
+            const orderedLevels = [...levelsData].sort((a, b) => Number(a.rank) - Number(b.rank));
+            const maxInsertRank = orderedLevels.length + 1;
+            if (requestedRank > maxInsertRank) {
+                showToast(`The new level can be placed from #1 to #${maxInsertRank}.`, 'warning');
+                return;
+            }
+
             let linkedSubmission = null;
             let linkedAccountRef = null;
             if (pendingSubmissionId) {
@@ -2246,35 +2341,51 @@
                     return;
                 }
             }
-            const createdLevelRef = await db.collection('levels').add({
-                rank: parseInt(document.getElementById('addRank').value, 10),
-                title: document.getElementById('addTitle').value.trim(),
+
+            const newLevelRef = db.collection('levels').doc();
+            const newLevelData = {
+                rank: requestedRank,
+                title: addedLevelTitle,
                 creatorLabel: document.getElementById('addCreatorLabel').value,
                 creator: document.getElementById('addCreator').value.trim(),
                 verifier: document.getElementById('addVerifier').value.trim(),
-                victors: document.getElementById('addVictors').value.trim() || "None",
+                victors: document.getElementById('addVictors').value.trim() || 'None',
                 img: document.getElementById('addImgUrl').value.trim(),
                 points: Math.max(0, parseInt(document.getElementById('addPoints').value, 10) || 0),
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            if (pendingSubmissionId) {
-                // Approving a submitted new level records 100% progress privately,
-                // without adding the submitter to the public Victors list or leaderboard.
-                await linkedAccountRef.update({
-                    levelRecords: firebase.firestore.FieldValue.arrayUnion({
-                        levelId: createdLevelRef.id,
-                        levelTitle: addedLevelTitle,
-                        percentage: 100,
-                        approvedAt: Date.now()
-                    })
-                });
-                await db.collection('submissions').doc(pendingSubmissionId).delete();
-                clearAddSubmissionContext();
-                showToast("Level approved and the submitter's 100% record was saved.");
-            } else {
-                showToast("Level added.");
+            };
+
+            try {
+                const levelsToShift = orderedLevels.filter(level => Number(level.rank) >= requestedRank);
+                for (let offset = 0; offset < levelsToShift.length; offset += 450) {
+                    const batch = db.batch();
+                    levelsToShift.slice(offset, offset + 450).forEach(level => {
+                        batch.update(db.collection('levels').doc(level.id), { rank: Number(level.rank) + 1 });
+                    });
+                    await batch.commit();
+                }
+                await newLevelRef.set(newLevelData);
+
+                if (pendingSubmissionId) {
+                    await linkedAccountRef.update({
+                        levelRecords: firebase.firestore.FieldValue.arrayUnion({
+                            levelId: newLevelRef.id,
+                            levelTitle: addedLevelTitle,
+                            percentage: 100,
+                            approvedAt: Date.now()
+                        })
+                    });
+                    await db.collection('submissions').doc(pendingSubmissionId).delete();
+                    clearAddSubmissionContext();
+                    showToast("Level approved and the submitter's 100% record was saved. Ranks below it were shifted.");
+                } else {
+                    showToast(`Level added at #${requestedRank}. All levels from that position moved down one rank.`);
+                }
+                document.getElementById('adminAddLevelForm').reset();
+            } catch (err) {
+                console.error('Could not insert ranked level:', err);
+                showToast('Could not add the level or update every rank. Check Firestore permissions and try again.', 'error');
             }
-            document.getElementById('adminAddLevelForm').reset();
         }
 
         function renderAdminLevelsList() {
